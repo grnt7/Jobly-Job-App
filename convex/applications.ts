@@ -1,0 +1,103 @@
+import { v } from "convex/values";
+import { query, mutation } from "./_generated/server";
+
+export const applyToJob = mutation({
+  args: {
+    jobId: v.id("jobs"),
+    name: v.string(),
+    email: v.string(),
+    coverLetter: v.optional(v.string()),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+
+    const job = await ctx.db.get(args.jobId);
+    if (!job) {
+      throw new Error("Job not found");
+    }
+    if (job.status !== "published") {
+      throw new Error("Cannot apply to an unpublished job");
+    }
+
+    await ctx.db.insert("applications", {
+      jobId: args.jobId,
+      applicantId: identity?.subject ?? undefined,
+      name: args.name,
+      email: args.email,
+      coverLetter: args.coverLetter,
+    });
+
+    return null;
+  },
+});
+
+export const listApplicationsForJob = query({
+  args: {
+    jobId: v.id("jobs"),
+    organizationId: v.string(),
+  },
+  returns: v.array(
+    v.object({
+      _id: v.id("applications"),
+      _creationTime: v.number(),
+      jobId: v.id("jobs"),
+      applicantId: v.optional(v.string()),
+      name: v.string(),
+      email: v.string(),
+      coverLetter: v.optional(v.string()),
+    }),
+  ),
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Must be signed in to view applications");
+    }
+
+    const job = await ctx.db.get(args.jobId);
+    if (!job) {
+      throw new Error("Job not found");
+    }
+    if (job.organizationId !== args.organizationId) {
+      throw new Error("Cannot view applications for another organization");
+    }
+
+    const applications = await ctx.db
+      .query("applications")
+      .withIndex("by_jobId", (q) => q.eq("jobId", args.jobId))
+      .order("desc")
+      .collect();
+
+    return applications;
+  },
+});
+
+export const listApplicationsForCurrentUser = query({
+  args: {},
+  returns: v.array(
+    v.object({
+      _id: v.id("applications"),
+      _creationTime: v.number(),
+      jobId: v.id("jobs"),
+      applicantId: v.optional(v.string()),
+      name: v.string(),
+      email: v.string(),
+      coverLetter: v.optional(v.string()),
+    }),
+  ),
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Must be signed in to view your applications");
+    }
+
+    const applications = await ctx.db
+      .query("applications")
+      .withIndex("by_applicantId", (q) => q.eq("applicantId", identity.subject))
+      .order("desc")
+      .collect();
+
+    return applications;
+  },
+});
+

@@ -1,0 +1,206 @@
+import { v } from "convex/values";
+import { query, mutation } from "./_generated/server";
+import { Id } from "./_generated/dataModel";
+
+export const listPublishedJobs = query({
+  args: {
+    limit: v.optional(v.number()),
+  },
+  returns: v.array(
+    v.object({
+      _id: v.id("jobs"),
+      _creationTime: v.number(),
+      organizationId: v.string(),
+      createdBy: v.string(),
+      title: v.string(),
+      description: v.string(),
+      location: v.string(),
+      employmentType: v.string(),
+      status: v.string(),
+      publishedAt: v.optional(v.number()),
+    }),
+  ),
+  handler: async (ctx, args) => {
+    const limit = args.limit ?? 50;
+    const jobs = await ctx.db
+      .query("jobs")
+      .withIndex("by_status", (q) => q.eq("status", "published"))
+      .order("desc")
+      .take(limit);
+
+    return jobs;
+  },
+});
+
+export const getJob = query({
+  args: {
+    jobId: v.id("jobs"),
+  },
+  returns: v.union(
+    v.null(),
+    v.object({
+      _id: v.id("jobs"),
+      _creationTime: v.number(),
+      organizationId: v.string(),
+      createdBy: v.string(),
+      title: v.string(),
+      description: v.string(),
+      location: v.string(),
+      employmentType: v.string(),
+      status: v.string(),
+      publishedAt: v.optional(v.number()),
+    }),
+  ),
+  handler: async (ctx, args) => {
+    const job = await ctx.db.get(args.jobId);
+    if (!job) return null;
+    return job;
+  },
+});
+
+export const listJobsForOrganization = query({
+  args: {
+    organizationId: v.string(),
+  },
+  returns: v.array(
+    v.object({
+      _id: v.id("jobs"),
+      _creationTime: v.number(),
+      organizationId: v.string(),
+      createdBy: v.string(),
+      title: v.string(),
+      description: v.string(),
+      location: v.string(),
+      employmentType: v.string(),
+      status: v.string(),
+      publishedAt: v.optional(v.number()),
+    }),
+  ),
+  handler: async (ctx, args) => {
+    const jobs = await ctx.db
+      .query("jobs")
+      .withIndex("by_organizationId", (q) =>
+        q.eq("organizationId", args.organizationId),
+      )
+      .order("desc")
+      .collect();
+
+    return jobs;
+  },
+});
+
+export const createJob = mutation({
+  args: {
+    organizationId: v.string(),
+    title: v.string(),
+    description: v.string(),
+    location: v.string(),
+    employmentType: v.string(),
+    publish: v.optional(v.boolean()),
+  },
+  returns: v.id("jobs"),
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Must be signed in to create a job");
+    }
+
+    const now = Date.now();
+    const status = args.publish ? "published" : "draft";
+
+    const jobId = await ctx.db.insert("jobs", {
+      organizationId: args.organizationId,
+      createdBy: identity.subject,
+      title: args.title,
+      description: args.description,
+      location: args.location,
+      employmentType: args.employmentType,
+      status,
+      publishedAt: args.publish ? now : undefined,
+    });
+
+    return jobId;
+  },
+});
+
+export const updateJob = mutation({
+  args: {
+    jobId: v.id("jobs"),
+    organizationId: v.string(),
+    title: v.optional(v.string()),
+    description: v.optional(v.string()),
+    location: v.optional(v.string()),
+    employmentType: v.optional(v.string()),
+    status: v.optional(v.string()),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Must be signed in to update a job");
+    }
+
+    const job = await ctx.db.get(args.jobId);
+    if (!job) {
+      throw new Error("Job not found");
+    }
+
+    if (job.organizationId !== args.organizationId) {
+      throw new Error("Cannot modify a job from another organization");
+    }
+
+    const patch: Partial<{
+      title: string;
+      description: string;
+      location: string;
+      employmentType: string;
+      status: string;
+      publishedAt?: number;
+    }> = {};
+
+    if (args.title !== undefined) patch.title = args.title;
+    if (args.description !== undefined) patch.description = args.description;
+    if (args.location !== undefined) patch.location = args.location;
+    if (args.employmentType !== undefined)
+      patch.employmentType = args.employmentType;
+    if (args.status !== undefined) {
+      patch.status = args.status;
+      if (args.status === "published" && job.publishedAt === undefined) {
+        patch.publishedAt = Date.now();
+      }
+      if (args.status !== "published") {
+        patch.publishedAt = undefined;
+      }
+    }
+
+    await ctx.db.patch(args.jobId, patch);
+    return null;
+  },
+});
+
+export const deleteJob = mutation({
+  args: {
+    jobId: v.id("jobs"),
+    organizationId: v.string(),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Must be signed in to delete a job");
+    }
+
+    const job = await ctx.db.get(args.jobId);
+    if (!job) {
+      throw new Error("Job not found");
+    }
+
+    if (job.organizationId !== args.organizationId) {
+      throw new Error("Cannot delete a job from another organization");
+    }
+
+    await ctx.db.delete(args.jobId);
+    return null;
+  },
+});
+
