@@ -32,4 +32,12 @@ export default defineSchema({
   })
     .index("by_jobId", ["jobId"])
     .index("by_applicantId", ["applicantId"]),
+
+  users: defineTable({
+    clerkId: v.string(), // Clerk user id
+    email: v.string(),
+    firstName: v.optional(v.string()),
+    lastName: v.optional(v.string()),
+    imageUrl: v.optional(v.string()),
+  }).index("by_clerkId", ["clerkId"]),
 });
