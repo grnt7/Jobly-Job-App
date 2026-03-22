@@ -3,43 +3,10 @@
 import Link from "next/link";
 import { SignUpButton } from "@clerk/nextjs";
 import { SignInButton } from "@clerk/nextjs";
-import { UserButton } from "@clerk/nextjs";
 
 export default function Home() {
   return (
     <>
-      <header className="sticky top-0 z-10 bg-background/80 backdrop-blur border-b border-slate-200 dark:border-slate-800">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2">
-            <span className="h-8 w-8 rounded-full bg-foreground text-background flex items-center justify-center text-sm font-bold">
-              J
-            </span>
-            <span className="text-lg font-semibold tracking-tight">Jobly</span>
-          </div>
-          <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
-            <Link href="/jobs" className="hover:text-slate-500">
-              Browse jobs
-            </Link>
-            <Link href="/employer" className="hover:text-slate-500">
-              For employers
-            </Link>
-          </nav>
-          <div className="flex items-center gap-3">
-            <SignInButton mode="modal">
-              <button className="hidden rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50 md:inline-block">
-                Sign in
-              </button>
-            </SignInButton>
-            <SignUpButton mode="modal">
-              <button className="hidden rounded-md bg-foreground px-3 py-1.5 text-sm font-semibold text-background hover:opacity-90 md:inline-block">
-                Get started
-              </button>
-            </SignUpButton>
-            <UserButton />
-          </div>
-        </div>
-      </header>
-
       <main className="mx-auto flex min-h-[calc(100vh-64px)] max-w-6xl flex-col gap-16 px-4 py-10 md:py-16">
         {/* Hero */}
         <section className="grid gap-10 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:items-center">

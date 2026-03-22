@@ -1,0 +1,56 @@
+"use client";
+
+import Link from "next/link";
+import {
+  SignInButton,
+  SignUpButton,
+  UserButton,
+  OrganizationSwitcher,
+  SignedIn,
+  SignedOut,
+} from "@clerk/nextjs";
+
+export default function Header() {
+  return (
+    <header className="sticky top-0 z-10 border-b border-slate-200 bg-background/80 backdrop-blur dark:border-slate-800">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+        <Link href="/" className="flex items-center gap-2">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-background text-sm font-bold">
+            J
+          </span>
+          <span className="text-lg font-semibold tracking-tight">Jobly</span>
+        </Link>
+        <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
+          <Link href="/jobs" className="hover:text-slate-500">
+            Browse jobs
+          </Link>
+          <Link href="/employer" className="hover:text-slate-500">
+            For employers
+          </Link>
+        </nav>
+        <div className="flex items-center gap-3">
+          <SignedOut>
+            <SignInButton mode="modal">
+              <button className="hidden rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900/60 md:inline-block">
+                Sign in
+              </button>
+            </SignInButton>
+            <SignUpButton mode="modal">
+              <button className="hidden rounded-md bg-foreground px-3 py-1.5 text-sm font-semibold text-background hover:opacity-90 md:inline-block">
+                Get started
+              </button>
+            </SignUpButton>
+          </SignedOut>
+          <SignedIn>
+            <OrganizationSwitcher
+              hidePersonal
+              afterCreateOrganizationUrl="/employer"
+              afterSelectOrganizationUrl="/employer"
+            />
+          </SignedIn>
+          <UserButton />
+        </div>
+      </div>
+    </header>
+  );
+}
