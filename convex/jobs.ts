@@ -1,7 +1,5 @@
 import { v } from "convex/values";
 import { query, mutation } from "./_generated/server";
-import { Id } from "./_generated/dataModel";
-
 export const listPublishedJobs = query({
   args: {
     limit: v.optional(v.number()),
