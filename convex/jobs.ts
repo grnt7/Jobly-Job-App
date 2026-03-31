@@ -58,6 +58,33 @@ export const getJob = query({
   },
 });
 
+/** Public job detail — only returns published jobs (no draft leakage). */
+export const getPublishedJob = query({
+  args: {
+    jobId: v.id("jobs"),
+  },
+  returns: v.union(
+    v.null(),
+    v.object({
+      _id: v.id("jobs"),
+      _creationTime: v.number(),
+      organizationId: v.string(),
+      createdBy: v.string(),
+      title: v.string(),
+      description: v.string(),
+      location: v.string(),
+      employmentType: v.string(),
+      status: v.string(),
+      publishedAt: v.optional(v.number()),
+    }),
+  ),
+  handler: async (ctx, args) => {
+    const job = await ctx.db.get(args.jobId);
+    if (!job || job.status !== "published") return null;
+    return job;
+  },
+});
+
 export const listJobsForOrganization = query({
   args: {
     organizationId: v.string(),
