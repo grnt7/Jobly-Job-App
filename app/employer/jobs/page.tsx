@@ -82,6 +82,11 @@ export default function EmployerJobsPage() {
                   </CardTitle>
                   <CardDescription>
                     {job.location} · {job.employmentType} · {job.status}
+                    {job.salaryDisplay ? (
+                      <span className="mt-1 block text-foreground">
+                        {job.salaryDisplay}
+                      </span>
+                    ) : null}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>

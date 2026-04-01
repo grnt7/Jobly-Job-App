@@ -110,6 +110,11 @@ export default function EmployerJobDetailPage({
             >
               {job.status}
             </span>
+            {job.salaryDisplay ? (
+              <span className="mt-1 block font-medium text-foreground">
+                {job.salaryDisplay}
+              </span>
+            ) : null}
           </p>
         </div>
         <div className="flex gap-2">

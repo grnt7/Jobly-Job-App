@@ -18,6 +18,7 @@ type ProfileSeedResult = {
 type OrgSeedResult = {
   jobsCreated: number;
   applicationsCreated: number;
+  salariesBackfilled: number;
 };
 
 export default function SeedDataPanel({
@@ -30,6 +31,7 @@ export default function SeedDataPanel({
   const { orgId, userId } = useAuth();
   const seedUserProfile = useMutation(api.myFunctions.seedUserProfileByClerkId);
   const seedOrgData = useMutation(api.myFunctions.seedOrgJobsAndApplications);
+  const backfillSalaries = useMutation(api.myFunctions.backfillOrgJobSalaries);
 
   const [clerkUserId, setClerkUserId] = useState(initialUserId || userId || "");
   const [email, setEmail] = useState("");
@@ -50,6 +52,7 @@ export default function SeedDataPanel({
 
   const [profileLoading, setProfileLoading] = useState(false);
   const [orgLoading, setOrgLoading] = useState(false);
+  const [salaryBackfillLoading, setSalaryBackfillLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [profileResult, setProfileResult] = useState<ProfileSeedResult | null>(null);
   const [orgResult, setOrgResult] = useState<OrgSeedResult | null>(null);
@@ -90,6 +93,26 @@ export default function SeedDataPanel({
       setError(err instanceof Error ? err.message : "Failed to seed organization");
     } finally {
       setOrgLoading(false);
+    }
+  }
+
+  async function onBackfillSalariesOnly() {
+    setError(null);
+    setOrgResult(null);
+    setSalaryBackfillLoading(true);
+    try {
+      const result = await backfillSalaries({
+        organizationId: organizationId.trim(),
+      });
+      setOrgResult({
+        jobsCreated: 0,
+        applicationsCreated: 0,
+        salariesBackfilled: result.salariesBackfilled,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to backfill salaries");
+    } finally {
+      setSalaryBackfillLoading(false);
     }
   }
 
@@ -207,13 +230,39 @@ export default function SeedDataPanel({
               Also seed applications for existing jobs in this organization
             </label>
           </div>
-          <Button type="button" onClick={onSeedOrgData} disabled={orgLoading}>
-            {orgLoading ? "Seeding organization..." : "Seed org jobs + applications"}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" onClick={onSeedOrgData} disabled={orgLoading}>
+              {orgLoading ? "Seeding organization..." : "Seed org jobs + applications"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onBackfillSalariesOnly}
+              disabled={salaryBackfillLoading || !organizationId.trim()}
+            >
+              {salaryBackfillLoading
+                ? "Backfilling salaries..."
+                : "Backfill salaries only"}
+            </Button>
+          </div>
           {orgResult ? (
             <p className="text-sm text-muted-foreground">
-              Created {orgResult.jobsCreated} jobs and {orgResult.applicationsCreated}{" "}
-              applications.
+              {orgResult.jobsCreated > 0 || orgResult.applicationsCreated > 0 ? (
+                <>
+                  Created {orgResult.jobsCreated} jobs and{" "}
+                  {orgResult.applicationsCreated} applications.
+                  {orgResult.salariesBackfilled > 0
+                    ? ` Updated salary on ${orgResult.salariesBackfilled} job(s) missing pay.`
+                    : null}
+                </>
+              ) : orgResult.salariesBackfilled > 0 ? (
+                <>
+                  Updated salary on {orgResult.salariesBackfilled} job(s) that were missing
+                  pay.
+                </>
+              ) : (
+                <>No new jobs or applications; all jobs already had salaries.</>
+              )}
             </p>
           ) : null}
           <div className="rounded-md border bg-muted/30 p-3 text-sm">

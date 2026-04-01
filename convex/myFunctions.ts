@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { query, mutation, action } from "./_generated/server";
+import { query, mutation, action, type MutationCtx } from "./_generated/server";
 import { api } from "./_generated/api";
 
 // Write your Convex functions in any file inside this directory (`convex`).
@@ -102,6 +102,55 @@ const seedLocations = [
 
 const seedEmploymentTypes = ["full-time", "part-time", "contract", "internship"];
 
+/** Full-time / default ranges aligned with `seedJobTitles` order (USD). */
+const seedFullTimeSalaries = [
+  "$145,000 – $185,000 USD",
+  "$160,000 – $210,000 USD",
+  "$125,000 – $165,000 USD",
+  "$150,000 – $190,000 USD",
+  "$110,000 – $145,000 USD",
+  "$85,000 – $115,000 USD",
+  "$95,000 – $130,000 USD",
+  "$55,000 – $72,000 USD",
+  "$175,000 – $230,000 USD",
+  "$130,000 – $170,000 USD",
+];
+
+function seedSalaryDisplay(seed: number, employmentType: string): string {
+  const t = employmentType.toLowerCase();
+  if (t === "internship") {
+    return pick(
+      [
+        "$52,000 – $68,000 USD",
+        "$28 – $35/hr USD",
+        "$3,200 – $4,000/mo USD",
+      ],
+      seed,
+    );
+  }
+  if (t === "contract") {
+    return pick(
+      [
+        "$85 – $115/hr USD",
+        "$7,500 – $10,000/mo USD",
+        "$120 – $150/hr USD",
+      ],
+      seed,
+    );
+  }
+  if (t === "part-time") {
+    return pick(
+      [
+        "$65,000 – $88,000 USD (0.8 FTE)",
+        "$55 – $78/hr USD",
+        "$45,000 – $62,000 USD (0.6 FTE)",
+      ],
+      seed,
+    );
+  }
+  return pick(seedFullTimeSalaries, seed);
+}
+
 const firstNames = [
   "Alex",
   "Sam",
@@ -131,6 +180,67 @@ const lastNames = [
 function pick<T>(items: T[], seed: number) {
   return items[seed % items.length];
 }
+
+function hashJobId(id: string): number {
+  let h = 0;
+  for (let i = 0; i < id.length; i += 1) {
+    h = (h * 33 + id.charCodeAt(i)) >>> 0;
+  }
+  return h;
+}
+
+const SEEDED_DESCRIPTION_MARKER = "Seeded posting for";
+const COMPENSATION_BLOCK = "\n\nCompensation: ";
+
+/** Patch jobs missing salaryDisplay and/or an inline compensation line (legacy seeded rows). */
+async function backfillMissingJobSalaries(
+  ctx: MutationCtx,
+  organizationId: string,
+): Promise<number> {
+  const jobs = await ctx.db
+    .query("jobs")
+    .withIndex("by_organizationId", (q) => q.eq("organizationId", organizationId))
+    .collect();
+
+  let patched = 0;
+  for (const job of jobs) {
+    const titleIdx = seedJobTitles.indexOf(job.title);
+    const seed = titleIdx >= 0 ? titleIdx : hashJobId(String(job._id));
+    const salary = seedSalaryDisplay(seed, job.employmentType);
+
+    const isSeededCopy = job.description.includes(SEEDED_DESCRIPTION_MARKER);
+    const needsSalaryField = !job.salaryDisplay?.trim();
+    const needsCompensationInBody =
+      isSeededCopy && !job.description.includes(COMPENSATION_BLOCK);
+
+    if (!needsSalaryField && !needsCompensationInBody) continue;
+
+    const patch: { salaryDisplay?: string; description?: string } = {};
+    if (needsSalaryField) patch.salaryDisplay = salary;
+    if (needsCompensationInBody) {
+      patch.description = `${job.description.trim()}${COMPENSATION_BLOCK}${salary}`;
+    }
+
+    await ctx.db.patch(job._id, patch);
+    patched += 1;
+  }
+  return patched;
+}
+
+export const backfillOrgJobSalaries = mutation({
+  args: {
+    organizationId: v.string(),
+  },
+  returns: v.object({
+    salariesBackfilled: v.number(),
+  }),
+  handler: async (ctx, args) => {
+    const organizationId = args.organizationId.trim();
+    if (!organizationId) throw new Error("organizationId is required");
+    const salariesBackfilled = await backfillMissingJobSalaries(ctx, organizationId);
+    return { salariesBackfilled };
+  },
+});
 
 export const seedUserProfileByClerkId = mutation({
   args: {
@@ -187,6 +297,7 @@ export const seedOrgJobsAndApplications = mutation({
   returns: v.object({
     jobsCreated: v.number(),
     applicationsCreated: v.number(),
+    salariesBackfilled: v.number(),
   }),
   handler: async (ctx, args) => {
     const organizationId = args.organizationId.trim();
@@ -210,14 +321,17 @@ export const seedOrgJobsAndApplications = mutation({
       const employmentType = pick(seedEmploymentTypes, i * 3);
       const published = i % 5 !== 0;
       const now = Date.now();
+      const salary = seedSalaryDisplay(i, employmentType);
+      const descriptionBody = `Seeded posting for ${title}. Team ${i + 1} is hiring to grow product delivery and customer impact.${COMPENSATION_BLOCK}${salary}`;
 
       const jobId = await ctx.db.insert("jobs", {
         organizationId,
         createdBy,
         title,
-        description: `Seeded posting for ${title}. Team ${i + 1} is hiring to grow product delivery and customer impact.`,
+        description: descriptionBody,
         location,
         employmentType,
+        salaryDisplay: salary,
         status: published ? "published" : "draft",
         publishedAt: published ? now - i * 60_000 : undefined,
       });
@@ -287,7 +401,9 @@ export const seedOrgJobsAndApplications = mutation({
       }
     }
 
-    return { jobsCreated, applicationsCreated };
+    const salariesBackfilled = await backfillMissingJobSalaries(ctx, organizationId);
+
+    return { jobsCreated, applicationsCreated, salariesBackfilled };
   },
 });
 

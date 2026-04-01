@@ -17,6 +17,8 @@ export default defineSchema({
     description: v.string(),
     location: v.string(),
     employmentType: v.string(), // e.g. full-time, part-time, contract
+    /** Human-readable compensation, e.g. "$120k – $150k USD" */
+    salaryDisplay: v.optional(v.string()),
     status: v.string(), // e.g. draft, published, closed
     publishedAt: v.optional(v.number()),
   })

@@ -230,6 +230,11 @@ export default function JobListPage() {
                     </CardTitle>
                     <CardDescription className="tabular-nums">
                       {job.location} · {formatEmploymentType(job.employmentType)}
+                      {job.salaryDisplay ? (
+                        <span className="block pt-0.5 font-medium text-foreground">
+                          {job.salaryDisplay}
+                        </span>
+                      ) : null}
                       {job.publishedAt != null && (
                         <span>
                           {" "}

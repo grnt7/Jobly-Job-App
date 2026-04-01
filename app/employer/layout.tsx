@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
 import { EmployerOnboardingStrip } from "@/components/EmployerOnboardingStrip";
 import { EmployerAppShell } from "@/components/EmployerAppShell";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: "Employer",
+  robots: { index: false, follow: false },
+};
 
 export default async function EmployerLayout({
   children,

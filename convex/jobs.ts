@@ -21,6 +21,7 @@ export const listPublishedJobs = query({
       description: v.string(),
       location: v.string(),
       employmentType: v.string(),
+      salaryDisplay: v.optional(v.string()),
       status: v.string(),
       publishedAt: v.optional(v.number()),
     }),
@@ -43,7 +44,8 @@ export const listPublishedJobs = query({
         (j) =>
           j.title.toLowerCase().includes(q) ||
           j.description.toLowerCase().includes(q) ||
-          j.location.toLowerCase().includes(q),
+          j.location.toLowerCase().includes(q) ||
+          (j.salaryDisplay?.toLowerCase().includes(q) ?? false),
       );
     }
 
@@ -78,6 +80,7 @@ export const getJob = query({
       description: v.string(),
       location: v.string(),
       employmentType: v.string(),
+      salaryDisplay: v.optional(v.string()),
       status: v.string(),
       publishedAt: v.optional(v.number()),
     }),
@@ -105,6 +108,7 @@ export const getPublishedJob = query({
       description: v.string(),
       location: v.string(),
       employmentType: v.string(),
+      salaryDisplay: v.optional(v.string()),
       status: v.string(),
       publishedAt: v.optional(v.number()),
     }),
@@ -130,6 +134,7 @@ export const listJobsForOrganization = query({
       description: v.string(),
       location: v.string(),
       employmentType: v.string(),
+      salaryDisplay: v.optional(v.string()),
       status: v.string(),
       publishedAt: v.optional(v.number()),
     }),
@@ -160,6 +165,7 @@ export const createJob = mutation({
     description: v.string(),
     location: v.string(),
     employmentType: v.string(),
+    salaryDisplay: v.optional(v.string()),
     publish: v.optional(v.boolean()),
   },
   returns: v.id("jobs"),
@@ -181,6 +187,7 @@ export const createJob = mutation({
       description: args.description,
       location: args.location,
       employmentType: args.employmentType,
+      salaryDisplay: args.salaryDisplay?.trim() || undefined,
       status,
       publishedAt: args.publish ? now : undefined,
     });
@@ -197,6 +204,7 @@ export const updateJob = mutation({
     description: v.optional(v.string()),
     location: v.optional(v.string()),
     employmentType: v.optional(v.string()),
+    salaryDisplay: v.optional(v.string()),
     status: v.optional(v.string()),
   },
   returns: v.null(),
@@ -221,6 +229,7 @@ export const updateJob = mutation({
       description: string;
       location: string;
       employmentType: string;
+      salaryDisplay?: string;
       status: string;
       publishedAt?: number;
     }> = {};
@@ -230,6 +239,8 @@ export const updateJob = mutation({
     if (args.location !== undefined) patch.location = args.location;
     if (args.employmentType !== undefined)
       patch.employmentType = args.employmentType;
+    if (args.salaryDisplay !== undefined)
+      patch.salaryDisplay = args.salaryDisplay.trim() || undefined;
     if (args.status !== undefined) {
       patch.status = args.status;
       if (args.status === "published" && job.publishedAt === undefined) {

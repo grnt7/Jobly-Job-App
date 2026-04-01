@@ -151,7 +151,14 @@ export default function ApplyToJobPage({
       <Card className="mt-4">
         <CardHeader>
           <CardTitle>Apply for {job.title}</CardTitle>
-          <p className="text-sm text-muted-foreground">{job.location}</p>
+          <p className="text-sm text-muted-foreground">
+            {job.location}
+            {job.salaryDisplay ? (
+              <span className="mt-1 block font-medium text-foreground">
+                {job.salaryDisplay}
+              </span>
+            ) : null}
+          </p>
         </CardHeader>
         <CardContent>
       <form onSubmit={handleSubmit} className="space-y-4">

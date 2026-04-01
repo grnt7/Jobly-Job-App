@@ -67,6 +67,11 @@ export default function PublicJobPage({
           <CardTitle className="text-2xl sm:text-3xl">{job.title}</CardTitle>
           <p className="text-sm text-muted-foreground">
             {job.location} · {formatEmploymentType(job.employmentType)}
+            {job.salaryDisplay ? (
+              <span className="mt-1 block font-medium text-foreground">
+                {job.salaryDisplay}
+              </span>
+            ) : null}
             {job.publishedAt != null && (
               <span>
                 {" "}
