@@ -118,7 +118,10 @@ export default function JobListPage() {
         </div>
         <div className="space-y-2 sm:w-44">
           <Label htmlFor="employment-type">Employment type</Label>
-          <Select value={employmentType} onValueChange={setEmploymentType}>
+          <Select
+            value={employmentType}
+            onValueChange={(value) => setEmploymentType(value ?? "all")}
+          >
             <SelectTrigger id="employment-type" className="w-full">
               <SelectValue placeholder="Type" />
             </SelectTrigger>

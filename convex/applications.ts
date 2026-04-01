@@ -85,6 +85,9 @@ export const listApplicationsForCurrentUser = query({
       name: v.string(),
       email: v.string(),
       coverLetter: v.optional(v.string()),
+      jobTitle: v.optional(v.string()),
+      jobLocation: v.optional(v.string()),
+      jobStatus: v.optional(v.string()),
     }),
   ),
   handler: async (ctx) => {
@@ -99,7 +102,19 @@ export const listApplicationsForCurrentUser = query({
       .order("desc")
       .collect();
 
-    return applications;
+    const enriched = await Promise.all(
+      applications.map(async (app) => {
+        const job = await ctx.db.get(app.jobId);
+        return {
+          ...app,
+          jobTitle: job?.title,
+          jobLocation: job?.location,
+          jobStatus: job?.status,
+        };
+      }),
+    );
+
+    return enriched;
   },
 });
 

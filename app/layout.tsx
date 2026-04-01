@@ -36,7 +36,12 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${geistSans.className}`}
     >
       <body className="antialiased">
-        <ThemeProvider>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
           <ClerkProvider dynamic>
             <ConvexClientProvider>
               <Header />
