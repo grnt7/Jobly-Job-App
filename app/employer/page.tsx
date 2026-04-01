@@ -20,7 +20,7 @@ export default async function EmployerDashboardPage() {
       <h1 className="text-2xl font-semibold">
         Welcome, {orgSlug ?? "your organization"}
       </h1>
-      <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+      <p className="text-muted-foreground mt-2 text-sm">
         Manage your job postings and applications from here.
       </p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">

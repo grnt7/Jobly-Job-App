@@ -3,6 +3,11 @@
 import Link from "next/link";
 import * as React from "react";
 import { useQuery } from "convex/react";
+import {
+  parseAsBoolean,
+  parseAsString,
+  useQueryState,
+} from "nuqs";
 import { api } from "../../convex/_generated/api";
 import {
   Card,
@@ -40,33 +45,41 @@ const EMPLOYMENT_TYPES = [
   { value: "internship", label: "Internship" },
 ] as const;
 
+const JOB_LIST_CAP = 100;
+
 export default function JobListPage() {
-  const [searchInput, setSearchInput] = React.useState("");
-  const deferredSearch = React.useDeferredValue(searchInput);
-  const [employmentType, setEmploymentType] = React.useState<string>("all");
-  const [remoteOnly, setRemoteOnly] = React.useState(false);
+  const [q, setQ] = useQueryState(
+    "q",
+    parseAsString.withDefault("").withOptions({ throttleMs: 320 }),
+  );
+  const [employmentType, setEmploymentType] = useQueryState(
+    "type",
+    parseAsString.withDefault("all"),
+  );
+  const [remoteOnly, setRemoteOnly] = useQueryState(
+    "remote",
+    parseAsBoolean.withDefault(false),
+  );
 
   const listArgs = React.useMemo(() => {
-    const search = deferredSearch.trim();
+    const search = q.trim();
     return {
-      limit: 100,
+      limit: JOB_LIST_CAP,
       ...(search ? { search } : {}),
       ...(employmentType !== "all" ? { employmentType } : {}),
       ...(remoteOnly ? { remoteOnly: true as const } : {}),
     };
-  }, [deferredSearch, employmentType, remoteOnly]);
+  }, [q, employmentType, remoteOnly]);
 
   const jobs = useQuery(api.jobs.listPublishedJobs, listArgs);
 
   const hasActiveFilters =
-    searchInput.trim() !== "" ||
-    employmentType !== "all" ||
-    remoteOnly;
+    q.trim() !== "" || employmentType !== "all" || remoteOnly;
 
   function clearFilters() {
-    setSearchInput("");
-    setEmploymentType("all");
-    setRemoteOnly(false);
+    void setQ("");
+    void setEmploymentType("all");
+    void setRemoteOnly(false);
   }
 
   if (jobs === undefined) {
@@ -82,8 +95,8 @@ export default function JobListPage() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
-      <nav className="mb-6 text-sm text-slate-600 dark:text-slate-400">
+    <div className="mx-auto max-w-6xl px-4 py-8">
+      <nav className="text-muted-foreground mb-6 text-sm">
         <Link href="/" className="hover:text-foreground hover:underline">
           Home
         </Link>
@@ -93,7 +106,7 @@ export default function JobListPage() {
       <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
         Open roles
       </h1>
-      <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+      <p className="text-muted-foreground mt-2 text-sm">
         Browse published listings from organizations on Jobly.
       </p>
 
@@ -102,15 +115,16 @@ export default function JobListPage() {
           <Label htmlFor="job-search">Search</Label>
           <div className="relative">
             <Search
-              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+              className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
               aria-hidden
             />
             <Input
               id="job-search"
               type="search"
+              name="job-search"
               placeholder="Title, keywords, location…"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
+              value={q}
+              onChange={(e) => void setQ(e.target.value)}
               className="h-9 pl-9"
               autoComplete="off"
             />
@@ -120,7 +134,7 @@ export default function JobListPage() {
           <Label htmlFor="employment-type">Employment type</Label>
           <Select
             value={employmentType}
-            onValueChange={(value) => setEmploymentType(value ?? "all")}
+            onValueChange={(value) => void setEmploymentType(value ?? "all")}
           >
             <SelectTrigger id="employment-type" className="w-full">
               <SelectValue placeholder="Type" />
@@ -134,10 +148,10 @@ export default function JobListPage() {
             </SelectContent>
           </Select>
         </div>
-        <label className="flex cursor-pointer items-center gap-2 pb-1.5 text-sm sm:pb-2">
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 pb-1.5 text-sm sm:min-h-0 sm:pb-2">
           <Checkbox
             checked={remoteOnly}
-            onCheckedChange={(v) => setRemoteOnly(v === true)}
+            onCheckedChange={(v) => void setRemoteOnly(v === true)}
           />
           <span>Remote only</span>
         </label>
@@ -181,41 +195,68 @@ export default function JobListPage() {
           </CardContent>
         </Card>
       ) : (
-        <ul className="mt-8 space-y-4">
-          {jobs.map((job) => (
-            <li key={job._id}>
-              <Card className="transition-colors hover:ring-foreground/20">
-                <CardHeader>
-                  <CardTitle>
-                    <Link href={`/jobs/${job._id}`} className="hover:underline">
-                      {job.title}
-                    </Link>
-                  </CardTitle>
-                  <CardDescription>
-                    {job.location} · {formatEmploymentType(job.employmentType)}
-                    {job.publishedAt != null && (
-                      <span>
-                        {" "}
-                        · Posted{" "}
-                        {new Date(job.publishedAt).toLocaleDateString(undefined, {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
-                      </span>
-                    )}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className="line-clamp-2 text-sm text-muted-foreground">
-                    {job.description}
-                  </p>
-                </CardContent>
-              </Card>
-            </li>
-          ))}
-        </ul>
+        <>
+          <p className="text-muted-foreground mt-6 text-xs tabular-nums">
+            {jobs.length >= JOB_LIST_CAP ? (
+              <>
+                Showing the first{" "}
+                <span className="text-foreground font-medium">
+                  {JOB_LIST_CAP}
+                </span>{" "}
+                matches. Refine filters to narrow results.
+              </>
+            ) : (
+              <>
+                Showing{" "}
+                <span className="text-foreground font-medium">
+                  {jobs.length}
+                </span>{" "}
+                {jobs.length === 1 ? "role" : "roles"}.
+              </>
+            )}
+          </p>
+          <ul className="mt-4 space-y-4">
+            {jobs.map((job) => (
+              <li key={job._id}>
+                <Card className="transition-[box-shadow,background-color] hover:ring-foreground/15">
+                  <CardHeader>
+                    <CardTitle className="min-w-0">
+                      <Link
+                        href={`/jobs/${job._id}`}
+                        className="hover:underline"
+                      >
+                        {job.title}
+                      </Link>
+                    </CardTitle>
+                    <CardDescription className="tabular-nums">
+                      {job.location} · {formatEmploymentType(job.employmentType)}
+                      {job.publishedAt != null && (
+                        <span>
+                          {" "}
+                          · Posted{" "}
+                          {new Date(job.publishedAt).toLocaleDateString(
+                            undefined,
+                            {
+                              month: "short",
+                              day: "numeric",
+                              year: "numeric",
+                            },
+                          )}
+                        </span>
+                      )}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-muted-foreground line-clamp-2 text-sm">
+                      {job.description}
+                    </p>
+                  </CardContent>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
-    </main>
+    </div>
   );
 }

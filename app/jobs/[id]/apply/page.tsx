@@ -74,7 +74,7 @@ export default function ApplyToJobPage({
   if (job === undefined) {
     return (
       <div className="mx-auto max-w-xl px-4 py-8">
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-muted-foreground text-sm">Loading…</p>
       </div>
     );
   }
@@ -82,12 +82,12 @@ export default function ApplyToJobPage({
   if (!job) {
     return (
       <div className="mx-auto max-w-xl px-4 py-8">
-        <p className="text-sm text-slate-600 dark:text-slate-300">
+        <p className="text-muted-foreground text-sm">
           This job isn&apos;t accepting applications (unpublished or removed).
         </p>
         <Link
           href="/jobs"
-          className="mt-4 inline-block text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+          className="text-brand-fg hover:text-brand-fg-muted mt-4 inline-block text-sm font-medium underline-offset-4 hover:underline"
         >
           ← Back to open roles
         </Link>
@@ -122,7 +122,7 @@ export default function ApplyToJobPage({
 
   return (
     <div className="mx-auto max-w-xl px-4 py-8">
-      <nav className="mb-6 text-sm text-slate-600 dark:text-slate-400">
+      <nav className="text-muted-foreground mb-6 text-sm">
         <Link href="/" className="hover:text-foreground hover:underline">
           Home
         </Link>
@@ -143,7 +143,7 @@ export default function ApplyToJobPage({
 
       <Link
         href={`/jobs/${jobId}`}
-        className="text-sm text-slate-600 hover:underline dark:text-slate-300"
+        className="text-muted-foreground text-sm hover:underline"
       >
         ← Back to job
       </Link>
@@ -156,7 +156,7 @@ export default function ApplyToJobPage({
         <CardContent>
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <Alert variant="destructive">
+          <Alert variant="destructive" aria-live="polite">
             <AlertTitle>Application failed</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
@@ -184,6 +184,7 @@ export default function ApplyToJobPage({
           <Label htmlFor="apply-name">Full name</Label>
           <Input
             id="apply-name"
+            name="name"
             type="text"
             required
             autoComplete="name"
@@ -197,9 +198,11 @@ export default function ApplyToJobPage({
           <Label htmlFor="apply-email">Email</Label>
           <Input
             id="apply-email"
+            name="email"
             type="email"
             required
             autoComplete="email"
+            spellCheck={false}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="mt-1"
@@ -209,7 +212,7 @@ export default function ApplyToJobPage({
         <div>
           <Label htmlFor="apply-cover">
             Cover letter{" "}
-            <span className="font-normal text-slate-500">(optional)</span>
+            <span className="text-muted-foreground font-normal">(optional)</span>
           </Label>
           <Textarea
             id="apply-cover"
@@ -242,7 +245,7 @@ export default function ApplyToJobPage({
         </div>
 
         {!userLoaded ? null : !user ? (
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-muted-foreground text-xs">
             You can apply without an account.{" "}
             <SignInButton mode="modal">
               <button
@@ -255,11 +258,11 @@ export default function ApplyToJobPage({
             to link this application to your profile.
           </p>
         ) : profileComplete?.complete ? (
-          <p className="text-xs text-emerald-700 dark:text-emerald-400">
+          <p className="text-brand-fg text-xs">
             Profile complete — you can submit this application.
           </p>
         ) : (
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-muted-foreground text-xs">
             Signed in — complete{" "}
             <Link href="/my-profile" className="font-medium underline">
               My profile

@@ -34,12 +34,14 @@ export default function EmployerJobDetailPage({
   const [seedingApps, setSeedingApps] = useState(false);
 
   if (job === undefined) {
-    return <div className="text-sm text-slate-500">Loading…</div>;
+    return (
+      <div className="text-muted-foreground text-sm">Loading…</div>
+    );
   }
 
   if (!job || !orgId || job.organizationId !== orgId) {
     return (
-      <div className="text-sm text-slate-600 dark:text-slate-300">
+      <div className="text-muted-foreground text-sm">
         Job not found or you don&apos;t have access.
       </div>
     );
@@ -64,7 +66,12 @@ export default function EmployerJobDetailPage({
   }
 
   async function handleDelete() {
-    if (!confirm("Delete this job?")) return;
+    if (
+      !confirm(
+        "Delete this job and its applications? This cannot be undone.",
+      )
+    )
+      return;
     await deleteJob({ jobId, organizationId });
     router.push("/employer/jobs");
   }
@@ -98,9 +105,7 @@ export default function EmployerJobDetailPage({
             {job.location} · {job.employmentType} ·{" "}
             <span
               className={
-                job.status === "published"
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : ""
+                job.status === "published" ? "text-brand-fg font-medium" : ""
               }
             >
               {job.status}
@@ -113,7 +118,7 @@ export default function EmployerJobDetailPage({
             disabled={seedingApps}
             className={cn(buttonVariants({ variant: "secondary" }))}
           >
-            {seedingApps ? "Seeding..." : "Seed 10 applications"}
+            {seedingApps ? "Seeding…" : "Seed 10 applications"}
           </button>
           {job.status === "draft" ? (
             <button
@@ -140,7 +145,7 @@ export default function EmployerJobDetailPage({
         </CardHeader>
       <CardContent className="space-y-6">
       <div className="max-w-2xl">
-        <h2 className="text-sm font-medium text-slate-500 dark:text-slate-400">
+        <h2 className="text-muted-foreground text-sm font-medium">
           Description
         </h2>
         <p className="mt-2 whitespace-pre-wrap text-sm">{job.description}</p>
@@ -148,7 +153,7 @@ export default function EmployerJobDetailPage({
           <p className="mt-4 text-sm">
             <Link
               href={`/jobs/${jobId}`}
-              className="font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+              className="text-brand-fg font-medium underline-offset-4 hover:underline"
             >
               View public listing
             </Link>
@@ -164,9 +169,11 @@ export default function EmployerJobDetailPage({
         </CardHeader>
         <CardContent>
         {applications === undefined ? (
-          <p className="mt-4 text-sm text-slate-500">Loading applications…</p>
+          <p className="text-muted-foreground mt-4 text-sm">
+            Loading applications…
+          </p>
         ) : applications.length === 0 ? (
-          <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
+          <p className="text-muted-foreground mt-4 text-sm">
             No applications yet. Candidates can apply from the public job page
             when this role is published.
           </p>
@@ -175,25 +182,25 @@ export default function EmployerJobDetailPage({
             {applications.map((app) => (
               <li
                 key={app._id}
-                className="rounded-xl border border-slate-200 p-4 dark:border-slate-800"
+                className="border-border rounded-xl border p-4"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="font-medium">{app.name}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-muted-foreground text-xs tabular-nums">
                     {new Date(app._creationTime).toLocaleString()}
                   </p>
                 </div>
-                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                <p className="text-muted-foreground mt-1 text-sm">
                   <a href={`mailto:${app.email}`} className="hover:underline">
                     {app.email}
                   </a>
                 </p>
                 {app.coverLetter ? (
                   <>
-                    <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    <p className="text-muted-foreground mt-2 text-xs font-semibold tracking-wide uppercase">
                       Cover letter
                     </p>
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-200">
+                    <p className="mt-1 text-sm whitespace-pre-wrap text-foreground">
                       {app.coverLetter}
                     </p>
                   </>

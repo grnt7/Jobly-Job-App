@@ -23,18 +23,18 @@ export default function MyApplicationsPage() {
 
   if (authLoading || applications === undefined) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-8">
+      <div className="mx-auto max-w-3xl px-4 py-8">
         <Skeleton className="h-8 w-56" />
         <div className="mt-8 space-y-4">
           <Skeleton className="h-32 w-full" />
           <Skeleton className="h-32 w-full" />
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
+    <div className="mx-auto max-w-3xl px-4 py-8">
       <nav className="mb-6 text-sm text-muted-foreground">
         <Link href="/" className="hover:text-foreground hover:underline">
           Home
@@ -116,6 +116,6 @@ export default function MyApplicationsPage() {
           ))}
         </ul>
       )}
-    </main>
+    </div>
   );
 }

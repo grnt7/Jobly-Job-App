@@ -10,15 +10,15 @@ export default async function ServerPage() {
   const data = preloadedQueryResult(preloaded);
 
   return (
-    <main className="p-8 flex flex-col gap-4 mx-auto max-w-2xl">
+    <div className="mx-auto flex max-w-2xl flex-col gap-4 p-8">
       <h1 className="text-4xl font-bold text-center">Convex + Next.js</h1>
-      <div className="flex flex-col gap-4 bg-slate-200 dark:bg-slate-800 p-4 rounded-md">
+      <div className="bg-muted flex flex-col gap-4 rounded-md p-4">
         <h2 className="text-xl font-bold">Non-reactive server-loaded data</h2>
         <code>
           <pre>{JSON.stringify(data, null, 2)}</pre>
         </code>
       </div>
       <Home preloaded={preloaded} />
-    </main>
+    </div>
   );
 }

@@ -40,7 +40,7 @@ export default function NewJobPage() {
 
   if (!orgId) {
     return (
-      <div className="text-sm text-slate-600 dark:text-slate-300">
+      <div className="text-muted-foreground text-sm">
         Select an organization to create a job.
       </div>
     );
@@ -53,13 +53,13 @@ export default function NewJobPage() {
         <div>
           <Link
             href="/employer/jobs"
-            className="text-sm text-slate-600 hover:underline dark:text-slate-300"
+            className="text-muted-foreground text-sm hover:underline"
           >
             ← Back to jobs
           </Link>
-          <div className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-8 text-center dark:border-slate-800 dark:bg-slate-900/60">
+          <div className="border-border bg-muted/50 mt-8 rounded-xl border p-8 text-center">
             <h2 className="font-semibold">Subscribe to post jobs</h2>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+            <p className="text-muted-foreground mt-2 text-sm">
               Your organization needs an active subscription to create job
               postings.
             </p>

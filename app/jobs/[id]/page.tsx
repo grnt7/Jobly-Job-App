@@ -28,7 +28,7 @@ export default function PublicJobPage({
   if (job === undefined) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-8">
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-muted-foreground text-sm">Loading…</p>
       </div>
     );
   }
@@ -36,7 +36,7 @@ export default function PublicJobPage({
   if (!job) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-8">
-        <p className="text-sm text-slate-600 dark:text-slate-300">
+        <p className="text-muted-foreground text-sm">
           This job isn&apos;t available or isn&apos;t published.
         </p>
         <Link
@@ -50,8 +50,8 @@ export default function PublicJobPage({
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
-      <nav className="mb-6 text-sm text-slate-600 dark:text-slate-400">
+    <div className="mx-auto max-w-3xl px-4 py-8">
+      <nav className="text-muted-foreground mb-6 text-sm">
         <Link href="/" className="hover:text-foreground hover:underline">
           Home
         </Link>
@@ -94,6 +94,6 @@ export default function PublicJobPage({
           </div>
         </CardContent>
       </Card>
-    </main>
+    </div>
   );
 }

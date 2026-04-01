@@ -25,14 +25,16 @@ export default function EmployerJobsPage() {
 
   if (!orgId) {
     return (
-      <div className="text-sm text-slate-600 dark:text-slate-300">
+      <div className="text-muted-foreground text-sm">
         Select an organization to view jobs.
       </div>
     );
   }
 
   if (jobs === undefined) {
-    return <div className="text-sm text-slate-500">Loading jobs…</div>;
+    return (
+      <div className="text-muted-foreground text-sm">Loading jobs…</div>
+    );
   }
 
   return (

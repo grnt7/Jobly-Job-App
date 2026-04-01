@@ -37,20 +37,19 @@ export default function Home() {
           : "Complete your profile";
 
   return (
-    <>
-      <main className="mx-auto flex min-h-[calc(100vh-64px)] max-w-6xl flex-col gap-16 px-4 py-10 md:py-16">
+    <div className="mx-auto flex min-h-[calc(100dvh-4.5rem)] max-w-6xl flex-col gap-16 px-4 py-10 md:py-16">
         {/* Hero */}
         <section className="grid gap-10 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:items-center">
           <div className="flex flex-col gap-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <div className="border-border bg-muted/80 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium text-foreground">
+              <span className="bg-brand h-1.5 w-1.5 rounded-full" aria-hidden />
               <span>Built with Clerk, Convex & Next.js</span>
             </div>
             <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl md:text-6xl">
               Find Your Next 
               <span className="block text-foreground/70">Opportunity</span>
             </h1>
-            <p className="text-balance text-sm text-slate-600 dark:text-slate-300 sm:text-base">
+            <p className="text-muted-foreground text-balance text-sm sm:text-base">
               Jobly connects motivated candidates with modern teams. Browse
               curated roles, apply in minutes, and let organizations manage
               hiring, teams, and billing in one place.
@@ -74,7 +73,7 @@ export default function Home() {
                     }),
                     "px-5",
                     profileStatus && !profileStatus.complete
-                      ? "ring-2 ring-emerald-500/30"
+                      ? "ring-brand/30 ring-2"
                       : "",
                   )}
                 >
@@ -105,12 +104,12 @@ export default function Home() {
             </div>
             <SignedIn>
               {profileStatus && !profileStatus.complete && (
-                <p className="text-sm text-emerald-800 dark:text-emerald-200/90">
+                <p className="text-brand-fg text-sm">
                   Finish your candidate profile so you can apply while signed in.
                 </p>
               )}
             </SignedIn>
-            <div className="flex flex-wrap gap-6 text-xs text-slate-500 dark:text-slate-400">
+            <div className="text-muted-foreground flex flex-wrap gap-6 text-xs">
               <div>
                 <span className="block font-semibold text-foreground">
                   B2C friendly
@@ -140,23 +139,23 @@ export default function Home() {
             <div className="grid gap-3">
               <Card size="sm">
                 <CardContent className="pt-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600">
+                <p className="text-brand-fg text-xs font-semibold tracking-wide uppercase">
                   For candidates
                 </p>
-                <p className="mt-1 text-sm text-slate-700 dark:text-slate-200">
+                <p className="mt-1 text-sm text-foreground">
                   Create a profile once and apply to roles with a few clicks.
                 </p>
                 <div className="mt-3 flex flex-col gap-2">
                   <Link
                     href="/jobs"
-                    className="inline-flex text-xs font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                    className="text-brand-fg hover:text-brand-fg-muted inline-flex text-xs font-medium underline-offset-4 hover:underline"
                   >
                     Browse open roles
                   </Link>
                   <SignedIn>
                     <Link
                       href="/my-profile"
-                      className="inline-flex text-xs font-semibold text-emerald-800 hover:underline dark:text-emerald-300"
+                      className="text-brand-fg inline-flex text-xs font-semibold underline-offset-4 hover:underline"
                     >
                       {profileStatus && !profileStatus.complete
                         ? "Complete your profile →"
@@ -167,7 +166,7 @@ export default function Home() {
                     <SignInButton mode="modal">
                       <button
                         type="button"
-                        className="inline-flex text-left text-xs font-semibold text-emerald-800 hover:underline dark:text-emerald-300"
+                        className="text-brand-fg inline-flex text-left text-xs font-semibold underline-offset-4 hover:underline"
                       >
                         Sign in to create your profile →
                       </button>
@@ -176,9 +175,12 @@ export default function Home() {
                 </div>
                 </CardContent>
               </Card>
-              <Card size="sm" className="bg-slate-900 text-slate-50 dark:bg-black">
+              <Card
+                size="sm"
+                className="bg-foreground text-background border-foreground/20"
+              >
                 <CardContent className="pt-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-emerald-300">
+                <p className="text-background/75 text-xs font-semibold tracking-wide uppercase">
                   For employers
                 </p>
                 <p className="mt-1 text-sm">
@@ -190,7 +192,7 @@ export default function Home() {
                     type="button"
                     className={cn(
                       buttonVariants({ variant: "secondary", size: "sm" }),
-                      "mt-3 bg-slate-100 text-slate-900 hover:bg-white",
+                      "mt-3 bg-background text-foreground hover:bg-muted",
                     )}
                   >
                     Sign in to post jobs
@@ -205,7 +207,7 @@ export default function Home() {
         {/* How it works */}
         <section
           aria-labelledby="how-it-works-heading"
-          className="border-t border-slate-200 pt-12 dark:border-slate-800"
+          className="border-border border-t pt-12"
         >
           <div className="text-center">
             <h2
@@ -214,53 +216,53 @@ export default function Home() {
             >
               How it works
             </h2>
-            <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600 dark:text-slate-400">
+            <p className="text-muted-foreground mx-auto mt-2 max-w-lg text-sm">
               Get from discovery to application in three simple steps.
             </p>
           </div>
           <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-6">
-            <li className="relative flex flex-col rounded-2xl border border-slate-200 bg-card p-6 text-left shadow-sm dark:border-slate-800">
+            <li className="border-border relative flex flex-col rounded-2xl border bg-card p-6 text-left shadow-sm">
               <div className="flex items-start gap-4">
                 <span
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-sm font-bold text-white"
+                  className="bg-brand text-brand-on-filled flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold"
                   aria-hidden
                 >
                   1
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  <div className="bg-brand/10 text-brand-fg mb-2 flex h-9 w-9 items-center justify-center rounded-lg">
                     <Briefcase className="size-5" aria-hidden />
                   </div>
                   <h3 className="font-semibold text-foreground">Browse jobs</h3>
-                  <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                  <p className="text-muted-foreground mt-2 text-sm">
                     Explore open roles, read descriptions, and find a fit that
                     matches your skills.
                   </p>
                   <Link
                     href="/jobs"
-                    className="mt-4 inline-flex text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                    className="text-brand-fg hover:text-brand-fg-muted mt-4 inline-flex text-sm font-medium underline-offset-4 hover:underline"
                   >
                     Browse open roles →
                   </Link>
                 </div>
               </div>
             </li>
-            <li className="relative flex flex-col rounded-2xl border border-slate-200 bg-card p-6 text-left shadow-sm dark:border-slate-800">
+            <li className="border-border relative flex flex-col rounded-2xl border bg-card p-6 text-left shadow-sm">
               <div className="flex items-start gap-4">
                 <span
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-sm font-bold text-white"
+                  className="bg-brand text-brand-on-filled flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold"
                   aria-hidden
                 >
                   2
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  <div className="bg-brand/10 text-brand-fg mb-2 flex h-9 w-9 items-center justify-center rounded-lg">
                     <UserPlus className="size-5" aria-hidden />
                   </div>
                   <h3 className="font-semibold text-foreground">
                     Create an account
                   </h3>
-                  <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                  <p className="text-muted-foreground mt-2 text-sm">
                     Sign up free, then add your candidate profile once.
                     Employers see it when you apply.
                   </p>
@@ -296,28 +298,28 @@ export default function Home() {
                 </div>
               </div>
             </li>
-            <li className="relative flex flex-col rounded-2xl border border-slate-200 bg-card p-6 text-left shadow-sm dark:border-slate-800">
+            <li className="border-border relative flex flex-col rounded-2xl border bg-card p-6 text-left shadow-sm">
               <div className="flex items-start gap-4">
                 <span
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-sm font-bold text-white"
+                  className="bg-brand text-brand-on-filled flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold"
                   aria-hidden
                 >
                   3
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  <div className="bg-brand/10 text-brand-fg mb-2 flex h-9 w-9 items-center justify-center rounded-lg">
                     <MousePointerClick className="size-5" aria-hidden />
                   </div>
                   <h3 className="font-semibold text-foreground">
                     Apply with one click
                   </h3>
-                  <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                  <p className="text-muted-foreground mt-2 text-sm">
                     With your profile complete, submit applications in seconds
                     — no retyping your story every time.
                   </p>
                   <Link
                     href="/jobs"
-                    className="mt-4 inline-flex text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                    className="text-brand-fg hover:text-brand-fg-muted mt-4 inline-flex text-sm font-medium underline-offset-4 hover:underline"
                   >
                     Find a role to apply →
                   </Link>
@@ -328,10 +330,10 @@ export default function Home() {
         </section>
 
         {/* Two-column feature section */}
-        <section className="grid gap-10 border-t border-slate-200 pt-10 text-sm dark:border-slate-800 md:grid-cols-2">
+        <section className="border-border grid gap-10 border-t pt-10 text-sm md:grid-cols-2">
           <div className="space-y-4">
             <h2 className="text-base font-semibold">For job seekers</h2>
-            <ul className="space-y-3 text-slate-600 dark:text-slate-300">
+            <ul className="text-muted-foreground space-y-3">
               <li>
                 <span className="font-semibold text-foreground">
                   Curated listings:
@@ -355,7 +357,7 @@ export default function Home() {
           </div>
           <div className="space-y-4">
             <h2 className="text-base font-semibold">For employers</h2>
-            <ul className="space-y-3 text-slate-600 dark:text-slate-300">
+            <ul className="text-muted-foreground space-y-3">
               <li>
                 <span className="font-semibold text-foreground">
                   Organization-based access:
@@ -379,7 +381,6 @@ export default function Home() {
             </ul>
           </div>
         </section>
-      </main>
-    </>
+    </div>
   );
 }
