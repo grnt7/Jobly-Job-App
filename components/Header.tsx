@@ -15,10 +15,10 @@ export default function Header() {
     <header className="sticky top-0 z-10 border-b border-slate-200 bg-background/80 backdrop-blur dark:border-slate-800">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Link href="/" className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-background text-sm font-bold">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full text-background text-sm font-bold bg-emerald-500">
             J
           </span>
-          <span className="text-lg font-semibold tracking-tight">Jobly</span>
+          <span className="text-lg font-semibold tracking-tight text-emerald-500">Jobly</span>
         </Link>
         <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
           <Link href="/jobs" className="hover:text-slate-500">
