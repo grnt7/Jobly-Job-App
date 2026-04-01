@@ -233,7 +233,14 @@ export const seedOrgJobsAndApplications = mutation({
 
         await ctx.db.insert("applications", {
           jobId,
-          applicantId: base % 3 === 0 ? `seed_applicant_${base}` : undefined,
+          // Ensure some seeded applications appear in "My applications"
+          // when this seed is run with the current signed-in Clerk user id.
+          applicantId:
+            base % 4 === 0
+              ? createdBy
+              : base % 3 === 0
+                ? `seed_applicant_${base}`
+                : undefined,
           name: fullName,
           email,
           coverLetter:
@@ -262,7 +269,12 @@ export const seedOrgJobsAndApplications = mutation({
 
           await ctx.db.insert("applications", {
             jobId: job._id,
-            applicantId: base % 3 === 0 ? `seed_applicant_${base}` : undefined,
+            applicantId:
+              base % 4 === 0
+                ? createdBy
+                : base % 3 === 0
+                  ? `seed_applicant_${base}`
+                  : undefined,
             name: fullName,
             email,
             coverLetter:
