@@ -80,9 +80,12 @@ export default function PublicJobPage({
         {job.description}
       </div>
       <div className="mt-10 border-t border-slate-200 pt-6 dark:border-slate-800">
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          Application flow can be wired here (e.g. sign in to apply).
-        </p>
+        <Link
+          href={`/jobs/${jobId}/apply`}
+          className="inline-flex rounded-md bg-foreground px-4 py-2 text-sm font-semibold text-background hover:opacity-90"
+        >
+          Apply for this role
+        </Link>
       </div>
     </main>
   );
