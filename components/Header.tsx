@@ -11,6 +11,7 @@ import {
 } from "@clerk/nextjs";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function Header() {
   return (
@@ -31,6 +32,7 @@ export default function Header() {
           </Link>
         </nav>
         <div className="flex items-center gap-3">
+          <ThemeToggle />
           <SignedOut>
             <SignInButton mode="modal">
               <button
