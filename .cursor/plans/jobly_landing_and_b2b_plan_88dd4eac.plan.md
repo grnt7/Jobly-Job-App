@@ -1,7 +1,25 @@
 ---
 name: Jobly Landing and B2B Plan
-overview: Plan for an Indeed-style job board with a public landing page, B2C job applications, and employer-side flows using Clerk Organizations plus Clerk Billing (B2B) for subscription-gated job postings, all on Convex + Next.js.
-todos: []
+overview: Plan for an Indeed-style job board with a public landing page, B2C job applications, and employer-side flows using Clerk Organizations plus Clerk Billing (B2B) on Convex + Next.js. UI standardizes on shadcn/ui (design system, accessible primitives) with clear component/folder conventions; agents use the shadcn MCP server when adding or auditing components.
+todos:
+  - id: shadcn-init
+    content: Install/configure shadcn/ui (Tailwind v4 compatible), theme + globals
+    status: pending
+  - id: shadcn-mcp
+    content: Use shadcn MCP to list/add components; align with project structure
+    status: pending
+  - id: shadcn-refactor-landing-header
+    content: Refactor app/page.tsx + components/Header.tsx to shadcn (Button, Card, etc.)
+    status: pending
+  - id: shadcn-refactor-jobs-public
+    content: Refactor app/jobs/* (list, detail, apply) to shadcn forms and layout
+    status: pending
+  - id: shadcn-refactor-employer
+    content: Refactor app/employer/* (layout, dashboard, jobs CRUD, pricing shell)
+    status: pending
+  - id: shadcn-refactor-misc
+    content: Refactor app/create-organization if present; globals.css tokens; remove duplicate Tailwind patterns
+    status: pending
 isProject: false
 ---
 
@@ -9,10 +27,12 @@ isProject: false
 
 ## Current state
 
-- **Stack**: Next.js 16, Convex, Clerk (already in [app/layout.tsx](app/layout.tsx), [ConvexClientProvider](components/ConvexClientProvider.tsx)).
-- **Auth**: Clerk provider present; [convex/auth.config.ts](convex/auth.config.ts) Clerk provider is commented out (needs uncomment + `CLERK_JWT_ISSUER_DOMAIN` in Convex env).
-- **Data**: Only a placeholder `numbers` table in [convex/schema.ts](convex/schema.ts); no jobs or applications yet.
-- **UI**: Single home page with sign-in/sign-up and a demo “numbers” feature.
+- **Stack**: Next.js, Convex, Clerk ([app/layout.tsx](app/layout.tsx), [ConvexClientProvider](components/ConvexClientProvider.tsx)), Tailwind.
+- **Auth**: [convex/auth.config.ts](convex/auth.config.ts) configured for Clerk; set `CLERK_JWT_ISSUER_DOMAIN` on Convex; JWT template `convex` + optional `org_id` for org enforcement ([convex/orgAuth.ts](convex/orgAuth.ts)).
+- **Data**: [convex/schema.ts](convex/schema.ts) includes `jobs`, `applications`, `users`; jobs/applications flows implemented.
+- **UI (today)**: Mostly ad hoc Tailwind markup. **Planned standard**: **shadcn/ui** for components and visual consistency (see [§9 UI](#9-ui-shadcnui-component-structure-and-mcp)). The **shadcn refactor** is a tracked delivery in [§9.5](#95-shadcn-refactor-tracked-delivery) (phases A–E + definition of done); not yet complete until those phases and todos are done.
+
+Pause note: new UI work should follow **§9** (shadcn + structure + MCP) before expanding screens; after Phase A, prefer shadcn primitives for any new screen.
 
 ## Target architecture
 
@@ -136,6 +156,7 @@ Follow existing Convex rules in [.cursor/rules/convex_rules.mdc] (validators, in
 6. **Clerk Billing**: Enable Billing, create Organization plans and features, add pricing page and checkout; gate job creation with `has()` / `<Protect>`.
 7. **Job list and apply**: Public `/jobs` and `/jobs/[id]` and apply flow.
 8. **Employer dashboard**: List/create/edit jobs and view applications, all scoped to active org and subscription.
+9. **Shadcn refactor (tracked)**: Follow [§9.5](#95-shadcn-refactor-tracked-delivery) phases A–E after [§9.4](#94-migration--sequencing) step 1; use frontmatter todos `shadcn-refactor-`*. Use shadcn MCP when adding components ([§9.3](#93-shadcn-mcp-server-mandatory-for-agents)).
 
 ---
 
@@ -145,4 +166,86 @@ Follow existing Convex rules in [.cursor/rules/convex_rules.mdc] (validators, in
 - **Resume upload**: If applications include resumes, use Convex file storage for `resumeStorageId` and wire upload in the apply form.
 - **Plan limits**: If “X jobs per month” is enforced by plan, implement either in Convex (count jobs per org in billing period and check before `createJob`) or via Clerk Features/custom logic after Billing webhooks.
 
-This plan uses **Clerk Billing** and **Clerk Organizations** as in the official docs (overview, B2B for organizations, checkout, and feature/plan gating), with Convex as the source of truth for jobs and applications and Clerk as the source of truth for auth, org membership, and subscriptions.
+---
+
+## 9. UI: shadcn/ui, component structure, and MCP
+
+**Goal:** One consistent design system (spacing, typography, forms, feedback) and maintainable components. Prefer **shadcn/ui** (Radix primitives + Tailwind + copy-paste ownership) over bespoke styled markup.
+
+### 9.1 Design system
+
+- Initialize and extend **shadcn/ui** for this repo (`components.json`, `src/components/ui` or `[components/ui](components/ui)` per Next.js layout). Follow [shadcn Next.js](https://ui.shadcn.com/docs/installation/next) and Tailwind v4 notes if applicable.
+- Use **CSS variables / theme** from shadcn defaults; align dark mode with existing `dark:` usage and Clerk embeds.
+- **Forms:** `Button`, `Input`, `Label`, `Textarea`, `Card`, `Alert`, `Skeleton`, `Separator`, `Tabs` where they reduce duplication. Wrap Clerk `SignInButton` / billing UI in shadcn `Button` variants for visual consistency.
+
+### 9.2 Folder and component practices
+
+- `**components/ui/`** — Only primitives generated/maintained via shadcn CLI (do not hand-roll parallel button styles here).
+- `**components/`** — Shared app chrome: `[Header.tsx](components/Header.tsx)`, layout shells, `JobCard`, `PageHeader`, etc. Compose from `components/ui/`*.
+- **Feature UI** — Prefer `components/jobs/`, `components/employer/`, or colocated `_components/` under `app/...` for route-specific composites; avoid dumping one-off JSX in `page.tsx` beyond layout wiring.
+- **Naming:** PascalCase components; export named components; keep server vs client boundaries explicit (`"use client"` only where needed).
+- **Patterns:** Composition over boolean soup; use `class-variance-authority` (CVA) patterns shadcn uses for variants; accessible labels and focus states on all inputs (Radix helps).
+
+### 9.3 shadcn MCP server (mandatory for agents)
+
+When adding or changing UI components, **use the shadcn MCP server** available in Cursor:
+
+1. **Before** adding a component: list/read the MCP tool schema (descriptor JSON) for the shadcn server so calls use correct parameters.
+2. Use MCP to **discover** official component blocks, **add** components to the repo, or **audit** usage against current shadcn recommendations.
+3. If the MCP server is not enabled in the workspace, fall back to `**npx shadcn@latest add <component>`** and the [shadcn docs](https://ui.shadcn.com/docs), then document the command in the PR/commit message.
+
+Do not introduce parallel design tokens or raw `<button className="...">` patterns where a shadcn primitive exists without a documented exception.
+
+### 9.4 Migration / sequencing
+
+1. Install shadcn and base theme; verify build.
+2. Replace highest-traffic surfaces: `[app/page.tsx](app/page.tsx)`, `[components/Header.tsx](components/Header.tsx)`, `[app/jobs/](app/jobs/)`, `[app/employer/](app/employer/)` layouts and forms.
+3. Employer job forms and apply flow next; pricing page last (Clerk `PricingTable` may need a wrapper `Card` only).
+
+### 9.5 Shadcn refactor (tracked delivery)
+
+This is the **explicit refactor backlog** for replacing ad hoc Tailwind with shadcn primitives and composed components. Execute after **§9.4 step 1** (`components.json` + `components/ui/`* exist).
+
+**Phase A — Foundation**
+
+- Run `npx shadcn@latest init` (or MCP equivalent) so `components.json`, aliases (`@/components`), and `components/ui` exist.
+- Add core primitives needed everywhere: `button`, `input`, `label`, `textarea`, `card`, `separator`, `skeleton`, `alert` (extend list via MCP as needed).
+- Align `[app/globals.css](app/globals.css)` with shadcn CSS variables; confirm light/dark still work with Clerk.
+
+**Phase B — Global shell**
+
+- `[components/Header.tsx](components/Header.tsx)`: nav links + auth actions using `Button` variants; optional `NavigationMenu` later.
+- `[app/layout.tsx](app/layout.tsx)`: optional wrapper (e.g. container) using consistent spacing tokens.
+
+**Phase C — Public candidate flows**
+
+- `[app/page.tsx](app/page.tsx)`: hero, cards, CTAs → `Card`, `Button`.
+- `[app/jobs/page.tsx](app/jobs/page.tsx)`: job list → `Card` / list layout + `Skeleton` loading.
+- `[app/jobs/[id]/page.tsx](app/jobs/[id]/page.tsx)`: detail + CTA `Button`.
+- `[app/jobs/[id]/apply/page.tsx](app/jobs/[id]/apply/page.tsx)`: form fields → `Input`, `Label`, `Textarea`, `Button`; errors → `Alert`.
+
+**Phase D — Employer**
+
+- `[app/employer/layout.tsx](app/employer/layout.tsx)`: sub-nav styling with shadcn tabs or buttons.
+- `[app/employer/page.tsx](app/employer/page.tsx)`, `[app/employer/jobs/page.tsx](app/employer/jobs/page.tsx)`, `[app/employer/jobs/new/page.tsx](app/employer/jobs/new/page.tsx)`, `[app/employer/jobs/[id]/page.tsx](app/employer/jobs/[id]/page.tsx)`: forms and lists per above.
+- `[app/employer/pricing/page.tsx](app/employer/pricing/page.tsx)`: page chrome + `Card` around Clerk `PricingTable` if desired.
+
+**Phase E — Other**
+
+- `[app/create-organization/page.tsx](app/create-organization/page.tsx)` if used: match employer styling.
+- Extract repeated patterns into `[components/jobs/](components/jobs/)` or `[components/employer/](components/employer/)` (e.g. `JobList`, `PageHeader`).
+
+**Definition of done (refactor)**
+
+- All interactive controls in scoped routes use `components/ui/`* or composites built from them (no new raw `<button>` / `<input>` except shadcn internals).
+- `npm run build` and `npm run lint` pass.
+- Visual regression: spot-check landing, jobs list, apply form, employer job create, pricing in light and dark.
+
+### 9.6 Relationship to rest of plan
+
+- **Feature work** (Convex, Clerk, routes) can ship before the refactor; **new UI** should prefer shadcn as soon as Phase A is complete.
+- If a screen is touched for a bugfix, migrate that screen to shadcn in the same PR when practical (boy-scout rule).
+
+---
+
+This plan uses **Clerk Billing** and **Clerk Organizations** as in the official docs (overview, B2B for organizations, checkout, and feature/plan gating), with Convex as the source of truth for jobs and applications and Clerk as the source of truth for auth, org membership, and subscriptions. **UI delivery** follows **§9** (shadcn/ui + structure + MCP).
