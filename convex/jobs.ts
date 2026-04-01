@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { query, mutation } from "./_generated/server";
-import { assertOrganizationMatchesJwt } from "./orgAuth";
+import { assertCanPostJobs, assertOrganizationMatchesJwt } from "./orgAuth";
 export const listPublishedJobs = query({
   args: {
     limit: v.optional(v.number()),
@@ -169,6 +169,7 @@ export const createJob = mutation({
       throw new Error("Must be signed in to create a job");
     }
     assertOrganizationMatchesJwt(identity, args.organizationId);
+    assertCanPostJobs(identity);
 
     const now = Date.now();
     const status = args.publish ? "published" : "draft";

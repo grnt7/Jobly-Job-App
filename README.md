@@ -43,6 +43,15 @@ To learn more about developing your project with Convex, check out:
 - The rest of [Convex docs](https://docs.convex.dev/) to learn about all Convex features.
 - [Stack](https://stack.convex.dev/) for in-depth articles on advanced topics.
 
+## Billing guard for posting jobs
+
+Job creation is server-guarded in `convex/jobs.ts` by `assertCanPostJobs()`.
+
+- Add a custom claim in your Clerk `convex` JWT template:
+  - `can_post_jobs: true` for organizations allowed to post.
+- In local development only, you can bypass this guard with Convex env var:
+  - `CONVEX_DISABLE_BILLING_GUARD=1`
+
 ## Join the community
 
 Join thousands of developers building full-stack apps with Convex:

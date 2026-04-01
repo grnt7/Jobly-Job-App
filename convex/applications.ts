@@ -118,3 +118,79 @@ export const listApplicationsForCurrentUser = query({
   },
 });
 
+const seedFirstNames = [
+  "Alex",
+  "Sam",
+  "Jordan",
+  "Taylor",
+  "Morgan",
+  "Riley",
+  "Casey",
+  "Avery",
+];
+
+const seedLastNames = [
+  "Smith",
+  "Johnson",
+  "Brown",
+  "Davis",
+  "Miller",
+  "Wilson",
+  "Moore",
+  "Taylor",
+];
+
+function pick<T>(items: T[], seed: number) {
+  return items[seed % items.length];
+}
+
+export const seedApplicationsForJob = mutation({
+  args: {
+    jobId: v.id("jobs"),
+    organizationId: v.string(),
+    count: v.optional(v.number()),
+  },
+  returns: v.object({
+    applicationsCreated: v.number(),
+  }),
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Must be signed in to seed applications");
+    }
+
+    const job = await ctx.db.get(args.jobId);
+    if (!job) {
+      throw new Error("Job not found");
+    }
+    if (job.organizationId !== args.organizationId) {
+      throw new Error("Cannot seed applications for another organization");
+    }
+    assertOrganizationMatchesJwt(identity, args.organizationId);
+
+    const count = Math.min(Math.max(Math.floor(args.count ?? 10), 1), 50);
+    let applicationsCreated = 0;
+
+    for (let i = 0; i < count; i += 1) {
+      const firstName = pick(seedFirstNames, i + Date.now());
+      const lastName = pick(seedLastNames, i * 7 + Date.now());
+      const fullName = `${firstName} ${lastName}`;
+      const email = `${firstName.toLowerCase()}.${lastName.toLowerCase()}.${Date.now()}${i}@example.com`;
+
+      await ctx.db.insert("applications", {
+        jobId: args.jobId,
+        applicantId: i % 3 === 0 ? `seed_applicant_${Date.now()}_${i}` : undefined,
+        name: fullName,
+        email,
+        coverLetter:
+          i % 2 === 0
+            ? `Hello, I am excited to apply for ${job.title} and can contribute quickly.`
+            : undefined,
+      });
+      applicationsCreated += 1;
+    }
+
+    return { applicationsCreated };
+  },
+});
+
