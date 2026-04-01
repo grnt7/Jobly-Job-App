@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -43,6 +43,10 @@ export default function SeedDataPanel({
   const [jobsCount, setJobsCount] = useState("15");
   const [applicationsPerJob, setApplicationsPerJob] = useState("5");
   const [includeExistingOrgJobs, setIncludeExistingOrgJobs] = useState(true);
+  const diagnostics = useQuery(
+    api.myFunctions.getOrgSeedDiagnostics,
+    organizationId.trim() ? { organizationId: organizationId.trim() } : "skip",
+  );
 
   const [profileLoading, setProfileLoading] = useState(false);
   const [orgLoading, setOrgLoading] = useState(false);
@@ -212,6 +216,26 @@ export default function SeedDataPanel({
               applications.
             </p>
           ) : null}
+          <div className="rounded-md border bg-muted/30 p-3 text-sm">
+            <p className="font-medium">Diagnostics for current organization id</p>
+            {diagnostics === undefined ? (
+              <p className="text-muted-foreground">Loading diagnostics...</p>
+            ) : (
+              <div className="mt-1 space-y-1 text-muted-foreground">
+                <p>Jobs in org: {diagnostics.orgJobCount}</p>
+                <p>Applications across org jobs: {diagnostics.orgApplicationCount}</p>
+                {diagnostics.sampleJobApplicationCounts.length > 0 ? (
+                  <ul className="list-disc pl-5">
+                    {diagnostics.sampleJobApplicationCounts.map((row) => (
+                      <li key={row.jobId}>
+                        {row.title}: {row.applicationCount} applications
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            )}
+          </div>
         </div>
       </CardContent>
     </Card>

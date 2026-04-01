@@ -1,7 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 export default async function EmployerLayout({
   children,
@@ -21,13 +19,13 @@ export default async function EmployerLayout({
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Link
             href="/create-organization"
-            className={cn(buttonVariants({ variant: "default" }))}
+            className="inline-flex h-8 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
             Create organization
           </Link>
           <Link
             href="/"
-            className={cn(buttonVariants({ variant: "outline" }))}
+            className="inline-flex h-8 items-center justify-center rounded-md border border-input bg-background px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
           >
             Back to home
           </Link>
@@ -43,18 +41,21 @@ export default async function EmployerLayout({
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <nav className="mb-8 flex gap-2 border-b pb-4">
-        <Link href="/employer" className={cn(buttonVariants({ variant: "ghost" }))}>
+        <Link
+          href="/employer"
+          className="inline-flex h-8 items-center justify-center rounded-md px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
+        >
           Dashboard
         </Link>
         <Link
           href="/employer/jobs"
-          className={cn(buttonVariants({ variant: "ghost" }))}
+          className="inline-flex h-8 items-center justify-center rounded-md px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
         >
           Jobs
         </Link>
         <Link
           href="/employer/pricing"
-          className={cn(buttonVariants({ variant: "ghost" }))}
+          className="inline-flex h-8 items-center justify-center rounded-md px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
         >
           Pricing
         </Link>

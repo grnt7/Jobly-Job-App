@@ -278,3 +278,65 @@ export const seedOrgJobsAndApplications = mutation({
     return { jobsCreated, applicationsCreated };
   },
 });
+
+export const getOrgSeedDiagnostics = query({
+  args: {
+    organizationId: v.string(),
+  },
+  returns: v.object({
+    orgJobCount: v.number(),
+    orgApplicationCount: v.number(),
+    sampleJobApplicationCounts: v.array(
+      v.object({
+        jobId: v.id("jobs"),
+        title: v.string(),
+        applicationCount: v.number(),
+      }),
+    ),
+  }),
+  handler: async (ctx, args) => {
+    const organizationId = args.organizationId.trim();
+    if (!organizationId) {
+      return {
+        orgJobCount: 0,
+        orgApplicationCount: 0,
+        sampleJobApplicationCounts: [],
+      };
+    }
+
+    const jobs = await ctx.db
+      .query("jobs")
+      .withIndex("by_organizationId", (q) => q.eq("organizationId", organizationId))
+      .collect();
+
+    let orgApplicationCount = 0;
+    const sampleJobApplicationCounts: {
+      jobId: typeof jobs[number]["_id"];
+      title: string;
+      applicationCount: number;
+    }[] = [];
+
+    for (let i = 0; i < jobs.length; i += 1) {
+      const job = jobs[i];
+      const apps = await ctx.db
+        .query("applications")
+        .withIndex("by_jobId", (q) => q.eq("jobId", job._id))
+        .collect();
+      orgApplicationCount += apps.length;
+
+      if (i < 5) {
+        sampleJobApplicationCounts.push({
+          jobId: job._id,
+          title: job.title,
+          applicationCount: apps.length,
+        });
+      }
+    }
+
+    return {
+      orgJobCount: jobs.length,
+      orgApplicationCount,
+      sampleJobApplicationCounts,
+    };
+  },
+});
