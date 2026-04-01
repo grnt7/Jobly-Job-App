@@ -1,5 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
+import { EmployerOnboardingStrip } from "@/components/EmployerOnboardingStrip";
 
 export default async function EmployerLayout({
   children,
@@ -40,6 +41,7 @@ export default async function EmployerLayout({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
+      <EmployerOnboardingStrip />
       <nav className="mb-8 flex gap-2 border-b pb-4">
         <Link
           href="/employer"

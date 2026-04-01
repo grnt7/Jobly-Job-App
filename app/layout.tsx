@@ -4,6 +4,7 @@ import "./globals.css";
 import ConvexClientProvider from "@/components/ConvexClientProvider";
 import { ClerkProvider } from "@clerk/nextjs";
 import Header from "@/components/Header";
+import { CandidateOnboardingBanner } from "@/components/CandidateOnboardingBanner";
 import { ThemeProvider } from "@/components/theme-provider";
 
 const geistSans = Geist({
@@ -45,6 +46,7 @@ export default function RootLayout({
           <ClerkProvider dynamic>
             <ConvexClientProvider>
               <Header />
+              <CandidateOnboardingBanner />
               {children}
             </ConvexClientProvider>
           </ClerkProvider>

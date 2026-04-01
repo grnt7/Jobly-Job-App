@@ -24,6 +24,10 @@ export default function ApplyToJobPage({
   const job = useQuery(api.jobs.getPublishedJob, { jobId });
   const applyToJob = useMutation(api.applications.applyToJob);
   const { user, isLoaded: userLoaded } = useUser();
+  const profileComplete = useQuery(
+    api.candidateProfiles.isMyProfileComplete,
+    userLoaded && user ? {} : "skip",
+  );
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -31,6 +35,13 @@ export default function ApplyToJobPage({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+
+  const signedInBlocked = Boolean(
+    userLoaded &&
+      user &&
+      profileComplete !== undefined &&
+      !profileComplete.complete,
+  );
 
   useEffect(() => {
     if (!userLoaded || !user) return;
@@ -151,6 +162,24 @@ export default function ApplyToJobPage({
           </Alert>
         )}
 
+        {signedInBlocked && (
+          <Alert>
+            <AlertTitle>Complete your profile first</AlertTitle>
+            <AlertDescription className="space-y-3">
+              <p>
+                Signed-in applications require a complete candidate profile
+                (experience, education, skills, and summary).
+              </p>
+              <Link
+                href="/my-profile"
+                className={cn(buttonVariants({ variant: "default", size: "sm" }))}
+              >
+                Go to My profile
+              </Link>
+            </AlertDescription>
+          </Alert>
+        )}
+
         <div>
           <Label htmlFor="apply-name">Full name</Label>
           <Input
@@ -193,7 +222,15 @@ export default function ApplyToJobPage({
         </div>
 
         <div className="flex flex-wrap items-center gap-3 pt-2">
-          <button type="submit" disabled={saving} className={buttonVariants({ variant: "default" })}>
+          <button
+            type="submit"
+            disabled={Boolean(
+              saving ||
+                signedInBlocked ||
+                (userLoaded && !!user && profileComplete === undefined),
+            )}
+            className={buttonVariants({ variant: "default" })}
+          >
             {saving ? "Submitting…" : "Submit application"}
           </button>
           <Link
@@ -217,9 +254,17 @@ export default function ApplyToJobPage({
             </SignInButton>{" "}
             to link this application to your profile.
           </p>
+        ) : profileComplete?.complete ? (
+          <p className="text-xs text-emerald-700 dark:text-emerald-400">
+            Profile complete — you can submit this application.
+          </p>
         ) : (
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Signed in — your application will be associated with your account.
+            Signed in — complete{" "}
+            <Link href="/my-profile" className="font-medium underline">
+              My profile
+            </Link>{" "}
+            before you can submit.
           </p>
         )}
       </form>

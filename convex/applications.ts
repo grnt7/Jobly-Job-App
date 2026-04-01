@@ -1,6 +1,10 @@
 import { v } from "convex/values";
 import { query, mutation } from "./_generated/server";
 import { assertOrganizationMatchesJwt } from "./orgAuth";
+import {
+  isProfileComplete,
+  profilePublicValidator,
+} from "./candidateProfiles";
 
 export const applyToJob = mutation({
   args: {
@@ -19,6 +23,18 @@ export const applyToJob = mutation({
     }
     if (job.status !== "published") {
       throw new Error("Cannot apply to an unpublished job");
+    }
+
+    if (identity) {
+      const profile = await ctx.db
+        .query("candidateProfiles")
+        .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+        .unique();
+      if (!profile || !isProfileComplete(profile)) {
+        throw new Error(
+          "Complete your candidate profile before applying. Visit My profile to finish.",
+        );
+      }
     }
 
     await ctx.db.insert("applications", {
@@ -70,7 +86,32 @@ export const listApplicationsForJob = query({
       .order("desc")
       .collect();
 
-    return applications;
+    return await Promise.all(
+      applications.map(async (app) => {
+        if (!app.applicantId) {
+          return { ...app, profile: null };
+        }
+        const p = await ctx.db
+          .query("candidateProfiles")
+          .withIndex("by_clerkId", (q) => q.eq("clerkId", app.applicantId!))
+          .unique();
+        if (!p) {
+          return { ...app, profile: null };
+        }
+        return {
+          ...app,
+          profile: {
+            headline: p.headline,
+            summary: p.summary,
+            location: p.location,
+            skills: p.skills,
+            keywords: p.keywords,
+            experience: p.experience,
+            education: p.education,
+          },
+        };
+      }),
+    );
   },
 });
 

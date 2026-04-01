@@ -11,7 +11,12 @@ export default function CreateOrganizationPage() {
             Set up your employer workspace to start posting jobs.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            After you create the org, you&apos;ll go to the employer dashboard.
+            Subscribe on <strong>Pricing</strong> to unlock posting, then add your
+            first job.
+          </p>
           <CreateOrganization
             afterCreateOrganizationUrl="/employer"
             skipInvitationScreen={false}

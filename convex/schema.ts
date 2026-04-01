@@ -40,4 +40,33 @@ export default defineSchema({
     lastName: v.optional(v.string()),
     imageUrl: v.optional(v.string()),
   }).index("by_clerkId", ["clerkId"]),
+
+  candidateProfiles: defineTable({
+    clerkId: v.string(),
+    headline: v.string(),
+    summary: v.string(),
+    location: v.optional(v.string()),
+    skills: v.array(v.string()),
+    keywords: v.array(v.string()),
+    experience: v.array(
+      v.object({
+        company: v.string(),
+        title: v.string(),
+        startDate: v.string(),
+        endDate: v.optional(v.string()),
+        current: v.boolean(),
+        description: v.optional(v.string()),
+      }),
+    ),
+    education: v.array(
+      v.object({
+        school: v.string(),
+        degree: v.optional(v.string()),
+        fieldOfStudy: v.optional(v.string()),
+        startDate: v.optional(v.string()),
+        endDate: v.optional(v.string()),
+        description: v.optional(v.string()),
+      }),
+    ),
+  }).index("by_clerkId", ["clerkId"]),
 });

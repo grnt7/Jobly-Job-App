@@ -28,6 +28,9 @@ export default function Header() {
             Browse jobs
           </Link>
           <SignedIn>
+            <Link href="/my-profile" className="hover:text-slate-500">
+              My profile
+            </Link>
             <Link href="/my-applications" className="hover:text-slate-500">
               My applications
             </Link>
