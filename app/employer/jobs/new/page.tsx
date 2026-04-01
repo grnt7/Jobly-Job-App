@@ -7,6 +7,21 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
 import { Protect } from "@clerk/nextjs";
+import { buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
 
 export default function NewJobPage() {
   const { orgId } = useAuth();
@@ -50,7 +65,7 @@ export default function NewJobPage() {
             </p>
             <Link
               href="/employer/pricing"
-              className="mt-4 inline-flex rounded-md bg-foreground px-4 py-2 text-sm font-semibold text-background hover:opacity-90"
+              className={cn(buttonVariants({ variant: "default" }), "mt-4")}
             >
               View pricing
             </Link>
@@ -127,35 +142,36 @@ function NewJobForm({
     <div>
       <Link
         href="/employer/jobs"
-        className="text-sm text-slate-600 hover:underline dark:text-slate-300"
+        className={cn(buttonVariants({ variant: "ghost" }), "px-0")}
       >
         ← Back to jobs
       </Link>
-      <h1 className="mt-4 text-2xl font-semibold">Post a new job</h1>
-      <form onSubmit={handleSubmit} className="mt-6 max-w-xl space-y-4">
+      <Card className="mt-4 max-w-xl">
+        <CardHeader>
+          <CardTitle>Post a new job</CardTitle>
+        </CardHeader>
+        <CardContent>
+      <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <p className="rounded-md bg-red-50 p-3 text-sm text-red-800 dark:bg-red-900/30 dark:text-red-200">
-            {error}
-          </p>
+          <Alert variant="destructive">
+            <AlertTitle>Could not create job</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
         <div>
-          <label htmlFor="title" className="block text-sm font-medium">
-            Job title
-          </label>
-          <input
+          <Label htmlFor="title">Job title</Label>
+          <Input
             id="title"
             type="text"
             required
             value={form.title}
             onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
+            className="mt-1"
           />
         </div>
         <div>
-          <label htmlFor="description" className="block text-sm font-medium">
-            Description
-          </label>
-          <textarea
+          <Label htmlFor="description">Description</Label>
+          <Textarea
             id="description"
             required
             rows={6}
@@ -163,14 +179,12 @@ function NewJobForm({
             onChange={(e) =>
               setForm((f) => ({ ...f, description: e.target.value }))
             }
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
+            className="mt-1"
           />
         </div>
         <div>
-          <label htmlFor="location" className="block text-sm font-medium">
-            Location
-          </label>
-          <input
+          <Label htmlFor="location">Location</Label>
+          <Input
             id="location"
             type="text"
             required
@@ -179,57 +193,61 @@ function NewJobForm({
             onChange={(e) =>
               setForm((f) => ({ ...f, location: e.target.value }))
             }
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
+            className="mt-1"
           />
         </div>
         <div>
-          <label htmlFor="employmentType" className="block text-sm font-medium">
-            Employment type
-          </label>
-          <select
-            id="employmentType"
+          <Label htmlFor="employmentType">Employment type</Label>
+          <Select
             value={form.employmentType}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, employmentType: e.target.value }))
+            onValueChange={(value) =>
+              setForm((f) => ({
+                ...f,
+                employmentType: value ?? f.employmentType,
+              }))
             }
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
           >
-            <option value="full-time">Full-time</option>
-            <option value="part-time">Part-time</option>
-            <option value="contract">Contract</option>
-            <option value="internship">Internship</option>
-          </select>
+            <SelectTrigger id="employmentType" className="mt-1 w-full">
+              <SelectValue placeholder="Select employment type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="full-time">Full-time</SelectItem>
+              <SelectItem value="part-time">Part-time</SelectItem>
+              <SelectItem value="contract">Contract</SelectItem>
+              <SelectItem value="internship">Internship</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <div className="flex items-center gap-2">
-          <input
+          <Checkbox
             id="publish"
-            type="checkbox"
             checked={form.publish}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, publish: e.target.checked }))
+            onCheckedChange={(checked) =>
+              setForm((f) => ({ ...f, publish: Boolean(checked) }))
             }
-            className="rounded border-slate-300"
           />
-          <label htmlFor="publish" className="text-sm">
+          <Label htmlFor="publish" className="text-sm">
             Publish immediately
-          </label>
+          </Label>
         </div>
         <div className="flex gap-3 pt-4">
           <button
             type="submit"
             disabled={saving}
-            className="rounded-md bg-foreground px-4 py-2 text-sm font-semibold text-background hover:opacity-90 disabled:opacity-50"
+            className={buttonVariants({ variant: "default" })}
           >
             {saving ? "Creating…" : "Create job"}
           </button>
           <Link
             href="/employer/jobs"
-            className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900/60"
+            className={cn(buttonVariants({ variant: "outline" }))}
           >
             Cancel
           </Link>
         </div>
       </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }

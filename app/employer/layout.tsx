@@ -1,13 +1,14 @@
 import { auth } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export default async function EmployerLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { orgId, orgSlug } = await auth();
+  const { orgId } = await auth();
 
   if (!orgId) {
     return (
@@ -20,13 +21,13 @@ export default async function EmployerLayout({
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Link
             href="/create-organization"
-            className="inline-flex items-center justify-center rounded-md bg-foreground px-4 py-2 text-sm font-semibold text-background hover:opacity-90"
+            className={cn(buttonVariants({ variant: "default" }))}
           >
             Create organization
           </Link>
           <Link
             href="/"
-            className="inline-flex items-center justify-center rounded-md border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900/60"
+            className={cn(buttonVariants({ variant: "outline" }))}
           >
             Back to home
           </Link>
@@ -41,14 +42,20 @@ export default async function EmployerLayout({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <nav className="mb-8 flex gap-6 border-b border-slate-200 pb-4 text-sm font-medium dark:border-slate-800">
-        <Link href="/employer" className="hover:text-slate-500">
+      <nav className="mb-8 flex gap-2 border-b pb-4">
+        <Link href="/employer" className={cn(buttonVariants({ variant: "ghost" }))}>
           Dashboard
         </Link>
-        <Link href="/employer/jobs" className="hover:text-slate-500">
+        <Link
+          href="/employer/jobs"
+          className={cn(buttonVariants({ variant: "ghost" }))}
+        >
           Jobs
         </Link>
-        <Link href="/employer/pricing" className="hover:text-slate-500">
+        <Link
+          href="/employer/pricing"
+          className={cn(buttonVariants({ variant: "ghost" }))}
+        >
           Pricing
         </Link>
       </nav>

@@ -9,6 +9,8 @@ import {
   SignedIn,
   SignedOut,
 } from "@clerk/nextjs";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export default function Header() {
   return (
@@ -31,12 +33,24 @@ export default function Header() {
         <div className="flex items-center gap-3">
           <SignedOut>
             <SignInButton mode="modal">
-              <button className="hidden rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900/60 md:inline-block">
+              <button
+                type="button"
+                className={cn(
+                  buttonVariants({ variant: "outline" }),
+                  "hidden md:inline-flex",
+                )}
+              >
                 Sign in
               </button>
             </SignInButton>
             <SignUpButton mode="modal">
-              <button className="hidden rounded-md bg-foreground px-3 py-1.5 text-sm font-semibold text-background hover:opacity-90 md:inline-block">
+              <button
+                type="button"
+                className={cn(
+                  buttonVariants({ variant: "default" }),
+                  "hidden md:inline-flex",
+                )}
+              >
                 Get started
               </button>
             </SignUpButton>

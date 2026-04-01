@@ -3,6 +3,14 @@
 import Link from "next/link";
 import { SignUpButton } from "@clerk/nextjs";
 import { SignInButton } from "@clerk/nextjs";
+import { buttonVariants } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 export default function Home() {
   return (
@@ -27,12 +35,15 @@ export default function Home() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 href="/jobs"
-                className="inline-flex items-center justify-center rounded-md bg-foreground px-5 py-2.5 text-sm font-semibold text-background shadow-sm hover:opacity-90"
+                className={cn(buttonVariants({ variant: "default" }), "px-5")}
               >
                 Find your next job
               </Link>
               <SignUpButton mode="modal">
-                <button className="inline-flex items-center justify-center rounded-md border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-900/60">
+                <button
+                  type="button"
+                  className={cn(buttonVariants({ variant: "outline" }), "px-5")}
+                >
                   Post a job for free
                 </button>
               </SignUpButton>
@@ -60,10 +71,13 @@ export default function Home() {
           </div>
 
           {/* Side card: split flows */}
-          <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-5 text-sm shadow-sm dark:border-slate-800 dark:bg-slate-900/60">
-            <h2 className="text-base font-semibold">Choose your path</h2>
+          <Card className="space-y-4 text-sm">
+            <CardHeader>
+              <CardTitle>Choose your path</CardTitle>
+            </CardHeader>
             <div className="grid gap-3">
-              <div className="rounded-xl bg-white p-4 dark:bg-slate-900">
+              <Card size="sm">
+                <CardContent className="pt-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600">
                   For candidates
                 </p>
@@ -76,8 +90,10 @@ export default function Home() {
                 >
                   Browse open roles
                 </Link>
-              </div>
-              <div className="rounded-xl bg-slate-900 p-4 text-slate-50 dark:bg-black">
+                </CardContent>
+              </Card>
+              <Card size="sm" className="bg-slate-900 text-slate-50 dark:bg-black">
+                <CardContent className="pt-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-emerald-300">
                   For employers
                 </p>
@@ -86,13 +102,20 @@ export default function Home() {
                   roles in minutes.
                 </p>
                 <SignInButton mode="modal">
-                  <button className="mt-3 inline-flex items-center rounded-md bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-900 hover:bg-white">
+                  <button
+                    type="button"
+                    className={cn(
+                      buttonVariants({ variant: "secondary", size: "sm" }),
+                      "mt-3 bg-slate-100 text-slate-900 hover:bg-white",
+                    )}
+                  >
                     Sign in to post jobs
                   </button>
                 </SignInButton>
-              </div>
+                </CardContent>
+              </Card>
             </div>
-          </div>
+          </Card>
         </section>
 
         {/* Two-column feature section */}

@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { Id } from "../../../convex/_generated/dataModel";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 function formatEmploymentType(employmentType: string) {
   return employmentType
@@ -38,7 +41,7 @@ export default function PublicJobPage({
         </p>
         <Link
           href="/jobs"
-          className="mt-4 inline-block text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+          className="mt-4 inline-block text-sm font-medium underline"
         >
           ← Back to open roles
         </Link>
@@ -59,34 +62,38 @@ export default function PublicJobPage({
         <span className="mx-2">/</span>
         <span className="text-foreground">Details</span>
       </nav>
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-        {job.title}
-      </h1>
-      <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-        {job.location} · {formatEmploymentType(job.employmentType)}
-        {job.publishedAt != null && (
-          <span className="text-slate-500">
-            {" "}
-            · Posted{" "}
-            {new Date(job.publishedAt).toLocaleDateString(undefined, {
-              month: "long",
-              day: "numeric",
-              year: "numeric",
-            })}
-          </span>
-        )}
-      </p>
-      <div className="mt-8 whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-200">
-        {job.description}
-      </div>
-      <div className="mt-10 border-t border-slate-200 pt-6 dark:border-slate-800">
-        <Link
-          href={`/jobs/${jobId}/apply`}
-          className="inline-flex rounded-md bg-foreground px-4 py-2 text-sm font-semibold text-background hover:opacity-90"
-        >
-          Apply for this role
-        </Link>
-      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-2xl sm:text-3xl">{job.title}</CardTitle>
+          <p className="text-sm text-muted-foreground">
+            {job.location} · {formatEmploymentType(job.employmentType)}
+            {job.publishedAt != null && (
+              <span>
+                {" "}
+                · Posted{" "}
+                {new Date(job.publishedAt).toLocaleDateString(undefined, {
+                  month: "long",
+                  day: "numeric",
+                  year: "numeric",
+                })}
+              </span>
+            )}
+          </p>
+        </CardHeader>
+        <CardContent className="space-y-8">
+          <div className="whitespace-pre-wrap text-sm leading-relaxed">
+            {job.description}
+          </div>
+          <div className="border-t pt-6">
+            <Link
+              href={`/jobs/${jobId}/apply`}
+              className={cn(buttonVariants({ variant: "default" }))}
+            >
+              Apply for this role
+            </Link>
+          </div>
+        </CardContent>
+      </Card>
     </main>
   );
 }

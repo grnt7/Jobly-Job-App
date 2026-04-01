@@ -7,6 +7,9 @@ import { api } from "../../../../convex/_generated/api";
 import { Id } from "../../../../convex/_generated/dataModel";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 export default function EmployerJobDetailPage({
   params,
@@ -67,14 +70,15 @@ export default function EmployerJobDetailPage({
     <div>
       <Link
         href="/employer/jobs"
-        className="text-sm text-slate-600 hover:underline dark:text-slate-300"
+        className={cn(buttonVariants({ variant: "ghost" }), "px-0")}
       >
         ← Back to jobs
       </Link>
-      <div className="mt-4 flex items-start justify-between gap-4">
+      <Card className="mt-4">
+        <CardHeader className="flex items-start justify-between gap-4 sm:flex-row">
         <div>
-          <h1 className="text-2xl font-semibold">{job.title}</h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+          <CardTitle>{job.title}</CardTitle>
+          <p className="mt-1 text-sm text-muted-foreground">
             {job.location} · {job.employmentType} ·{" "}
             <span
               className={
@@ -91,27 +95,28 @@ export default function EmployerJobDetailPage({
           {job.status === "draft" ? (
             <button
               onClick={handlePublish}
-              className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+              className={cn(buttonVariants({ variant: "default" }))}
             >
               Publish
             </button>
           ) : (
             <button
               onClick={handleUnpublish}
-              className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900/60"
+              className={cn(buttonVariants({ variant: "outline" }))}
             >
               Unpublish
             </button>
           )}
           <button
             onClick={handleDelete}
-            className="rounded-md border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-900/30"
+            className={cn(buttonVariants({ variant: "destructive" }))}
           >
             Delete
           </button>
         </div>
-      </div>
-      <div className="mt-6 max-w-2xl">
+        </CardHeader>
+      <CardContent className="space-y-6">
+      <div className="max-w-2xl">
         <h2 className="text-sm font-medium text-slate-500 dark:text-slate-400">
           Description
         </h2>
@@ -127,9 +132,14 @@ export default function EmployerJobDetailPage({
           </p>
         )}
       </div>
+      </CardContent>
+      </Card>
 
-      <div className="mt-10 max-w-2xl border-t border-slate-200 pt-8 dark:border-slate-800">
+      <Card className="mt-10 max-w-2xl">
+        <CardHeader>
         <h2 className="text-lg font-semibold">Applications</h2>
+        </CardHeader>
+        <CardContent>
         {applications === undefined ? (
           <p className="mt-4 text-sm text-slate-500">Loading applications…</p>
         ) : applications.length === 0 ? (
@@ -164,7 +174,8 @@ export default function EmployerJobDetailPage({
             ))}
           </ul>
         )}
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

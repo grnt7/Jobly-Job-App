@@ -6,6 +6,13 @@ import { useMutation, useQuery } from "convex/react";
 import { useUser, SignInButton } from "@clerk/nextjs";
 import { api } from "../../../../convex/_generated/api";
 import { Id } from "../../../../convex/_generated/dataModel";
+import { buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 export default function ApplyToJobPage({
   params,
@@ -80,28 +87,23 @@ export default function ApplyToJobPage({
   if (success) {
     return (
       <div className="mx-auto max-w-xl px-4 py-8">
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-6 dark:border-emerald-900/50 dark:bg-emerald-950/30">
-          <h1 className="text-lg font-semibold text-emerald-900 dark:text-emerald-100">
-            Application sent
-          </h1>
-          <p className="mt-2 text-sm text-emerald-800 dark:text-emerald-200">
+        <Alert>
+          <AlertTitle>Application sent</AlertTitle>
+          <AlertDescription>
             Thanks for applying to <span className="font-medium">{job.title}</span>.
             The employer may reach out using the email you provided.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href={`/jobs/${jobId}`}
-              className="inline-flex rounded-md border border-emerald-700 px-4 py-2 text-sm font-medium text-emerald-900 hover:bg-emerald-100 dark:border-emerald-600 dark:text-emerald-100 dark:hover:bg-emerald-900/40"
-            >
-              View job posting
-            </Link>
-            <Link
-              href="/jobs"
-              className="inline-flex rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
-            >
-              Browse more jobs
-            </Link>
-          </div>
+          </AlertDescription>
+        </Alert>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link
+            href={`/jobs/${jobId}`}
+            className={cn(buttonVariants({ variant: "outline" }))}
+          >
+            View job posting
+          </Link>
+          <Link href="/jobs" className={cn(buttonVariants({ variant: "default" }))}>
+            Browse more jobs
+          </Link>
         </div>
       </div>
     );
@@ -135,76 +137,68 @@ export default function ApplyToJobPage({
         ← Back to job
       </Link>
 
-      <h1 className="mt-4 text-2xl font-semibold tracking-tight">
-        Apply for {job.title}
-      </h1>
-      <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-        {job.location}
-      </p>
-
-      <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+      <Card className="mt-4">
+        <CardHeader>
+          <CardTitle>Apply for {job.title}</CardTitle>
+          <p className="text-sm text-muted-foreground">{job.location}</p>
+        </CardHeader>
+        <CardContent>
+      <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <p className="rounded-md bg-red-50 p-3 text-sm text-red-800 dark:bg-red-900/30 dark:text-red-200">
-            {error}
-          </p>
+          <Alert variant="destructive">
+            <AlertTitle>Application failed</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
 
         <div>
-          <label htmlFor="apply-name" className="block text-sm font-medium">
-            Full name
-          </label>
-          <input
+          <Label htmlFor="apply-name">Full name</Label>
+          <Input
             id="apply-name"
             type="text"
             required
             autoComplete="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
+            className="mt-1"
           />
         </div>
 
         <div>
-          <label htmlFor="apply-email" className="block text-sm font-medium">
-            Email
-          </label>
-          <input
+          <Label htmlFor="apply-email">Email</Label>
+          <Input
             id="apply-email"
             type="email"
             required
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
+            className="mt-1"
           />
         </div>
 
         <div>
-          <label htmlFor="apply-cover" className="block text-sm font-medium">
+          <Label htmlFor="apply-cover">
             Cover letter{" "}
             <span className="font-normal text-slate-500">(optional)</span>
-          </label>
-          <textarea
+          </Label>
+          <Textarea
             id="apply-cover"
             rows={6}
             value={coverLetter}
             onChange={(e) => setCoverLetter(e.target.value)}
             placeholder="Why are you a great fit?"
-            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
+            className="mt-1"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-3 pt-2">
-          <button
-            type="submit"
-            disabled={saving}
-            className="rounded-md bg-foreground px-4 py-2 text-sm font-semibold text-background hover:opacity-90 disabled:opacity-60"
-          >
+          <button type="submit" disabled={saving} className={buttonVariants({ variant: "default" })}>
             {saving ? "Submitting…" : "Submit application"}
           </button>
           <Link
             href={`/jobs/${jobId}`}
-            className="text-sm text-slate-600 hover:underline dark:text-slate-400"
+            className={cn(buttonVariants({ variant: "ghost" }))}
           >
             Cancel
           </Link>
@@ -216,7 +210,7 @@ export default function ApplyToJobPage({
             <SignInButton mode="modal">
               <button
                 type="button"
-                className="font-medium text-foreground underline hover:opacity-80"
+                className={cn(buttonVariants({ variant: "link" }), "h-auto p-0")}
               >
                 Sign in
               </button>
@@ -229,6 +223,8 @@ export default function ApplyToJobPage({
           </p>
         )}
       </form>
+      </CardContent>
+      </Card>
     </div>
   );
 }

@@ -5,6 +5,15 @@ import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import Link from "next/link";
 import { Protect } from "@clerk/nextjs";
+import { buttonVariants } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 export default function EmployerJobsPage() {
   const { orgId } = useAuth();
@@ -35,7 +44,7 @@ export default function EmployerJobsPage() {
           fallback={
             <Link
               href="/employer/pricing"
-              className="rounded-md bg-foreground px-4 py-2 text-sm font-semibold text-background hover:opacity-90"
+              className={cn(buttonVariants({ variant: "default" }))}
             >
               Subscribe to post jobs
             </Link>
@@ -43,32 +52,45 @@ export default function EmployerJobsPage() {
         >
           <Link
             href="/employer/jobs/new"
-            className="rounded-md bg-foreground px-4 py-2 text-sm font-semibold text-background hover:opacity-90"
+            className={cn(buttonVariants({ variant: "default" }))}
           >
             Post a job
           </Link>
         </Protect>
       </div>
       {jobs.length === 0 ? (
-        <p className="mt-6 text-sm text-slate-600 dark:text-slate-300">
-          No jobs yet. Create your first job posting to get started.
-        </p>
+        <Card className="mt-6 max-w-xl">
+          <CardHeader>
+            <CardTitle>No jobs yet</CardTitle>
+            <CardDescription>
+              Create your first posting to start receiving applications.
+            </CardDescription>
+          </CardHeader>
+        </Card>
       ) : (
         <ul className="mt-6 space-y-4">
           {jobs.map((job) => (
-            <li
-              key={job._id}
-              className="rounded-xl border border-slate-200 p-4 dark:border-slate-800"
-            >
-              <Link
-                href={`/employer/jobs/${job._id}`}
-                className="font-medium hover:underline"
-              >
-                {job.title}
-              </Link>
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                {job.location} · {job.employmentType} · {job.status}
-              </p>
+            <li key={job._id}>
+              <Card>
+                <CardHeader>
+                  <CardTitle>
+                    <Link href={`/employer/jobs/${job._id}`} className="hover:underline">
+                      {job.title}
+                    </Link>
+                  </CardTitle>
+                  <CardDescription>
+                    {job.location} · {job.employmentType} · {job.status}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Link
+                    href={`/employer/jobs/${job._id}`}
+                    className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+                  >
+                    Manage role
+                  </Link>
+                </CardContent>
+              </Card>
             </li>
           ))}
         </ul>
