@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { query, mutation } from "./_generated/server";
+import { assertOrganizationMatchesJwt } from "./orgAuth";
 export const listPublishedJobs = query({
   args: {
     limit: v.optional(v.number()),
@@ -102,6 +103,12 @@ export const listJobsForOrganization = query({
     }),
   ),
   handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new Error("Must be signed in to list organization jobs");
+    }
+    assertOrganizationMatchesJwt(identity, args.organizationId);
+
     const jobs = await ctx.db
       .query("jobs")
       .withIndex("by_organizationId", (q) =>
@@ -129,6 +136,7 @@ export const createJob = mutation({
     if (!identity) {
       throw new Error("Must be signed in to create a job");
     }
+    assertOrganizationMatchesJwt(identity, args.organizationId);
 
     const now = Date.now();
     const status = args.publish ? "published" : "draft";
@@ -173,6 +181,7 @@ export const updateJob = mutation({
     if (job.organizationId !== args.organizationId) {
       throw new Error("Cannot modify a job from another organization");
     }
+    assertOrganizationMatchesJwt(identity, args.organizationId);
 
     const patch: Partial<{
       title: string;
@@ -223,6 +232,7 @@ export const deleteJob = mutation({
     if (job.organizationId !== args.organizationId) {
       throw new Error("Cannot delete a job from another organization");
     }
+    assertOrganizationMatchesJwt(identity, args.organizationId);
 
     await ctx.db.delete(args.jobId);
     return null;

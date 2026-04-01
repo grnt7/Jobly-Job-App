@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { query, mutation } from "./_generated/server";
+import { assertOrganizationMatchesJwt } from "./orgAuth";
 
 export const applyToJob = mutation({
   args: {
@@ -61,6 +62,7 @@ export const listApplicationsForJob = query({
     if (job.organizationId !== args.organizationId) {
       throw new Error("Cannot view applications for another organization");
     }
+    assertOrganizationMatchesJwt(identity, args.organizationId);
 
     const applications = await ctx.db
       .query("applications")

@@ -18,6 +18,12 @@ export default function EmployerJobDetailPage({
   const { orgId } = useAuth();
   const router = useRouter();
   const job = useQuery(api.jobs.getJob, { jobId });
+  const applications = useQuery(
+    api.applications.listApplicationsForJob,
+    job !== undefined && job && orgId && job.organizationId === orgId
+      ? { jobId, organizationId: orgId }
+      : "skip",
+  );
   const updateJob = useMutation(api.jobs.updateJob);
   const deleteJob = useMutation(api.jobs.deleteJob);
 
@@ -110,6 +116,54 @@ export default function EmployerJobDetailPage({
           Description
         </h2>
         <p className="mt-2 whitespace-pre-wrap text-sm">{job.description}</p>
+        {job.status === "published" && (
+          <p className="mt-4 text-sm">
+            <Link
+              href={`/jobs/${jobId}`}
+              className="font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+            >
+              View public listing
+            </Link>
+          </p>
+        )}
+      </div>
+
+      <div className="mt-10 max-w-2xl border-t border-slate-200 pt-8 dark:border-slate-800">
+        <h2 className="text-lg font-semibold">Applications</h2>
+        {applications === undefined ? (
+          <p className="mt-4 text-sm text-slate-500">Loading applications…</p>
+        ) : applications.length === 0 ? (
+          <p className="mt-4 text-sm text-slate-600 dark:text-slate-300">
+            No applications yet. Candidates can apply from the public job page
+            when this role is published.
+          </p>
+        ) : (
+          <ul className="mt-4 space-y-4">
+            {applications.map((app) => (
+              <li
+                key={app._id}
+                className="rounded-xl border border-slate-200 p-4 dark:border-slate-800"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="font-medium">{app.name}</p>
+                  <p className="text-xs text-slate-500">
+                    {new Date(app._creationTime).toLocaleString()}
+                  </p>
+                </div>
+                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                  <a href={`mailto:${app.email}`} className="hover:underline">
+                    {app.email}
+                  </a>
+                </p>
+                {app.coverLetter ? (
+                  <p className="mt-3 whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-200">
+                    {app.coverLetter}
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

@@ -10,7 +10,8 @@ if (!clerkIssuerDomain) {
 export default {
   providers: [
     {
-      // For org-scoped auth, add a custom claim (e.g. org_id: "{{org.id}}") to that template.
+      // Add org_id to the Clerk "convex" JWT template (e.g. org_id: "{{org.id}}")
+      // so convex/orgAuth.ts can enforce org-scoped mutations. See Convex dashboard env.
       // See https://docs.convex.dev/auth/clerk#configuring-dev-and-prod-instances
       domain: clerkIssuerDomain,
       applicationID: "convex",
