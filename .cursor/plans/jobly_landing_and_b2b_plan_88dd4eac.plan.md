@@ -4,22 +4,22 @@ overview: Plan for an Indeed-style job board with a public landing page, B2C job
 todos:
   - id: shadcn-init
     content: Install/configure shadcn/ui (Tailwind v4 compatible), theme + globals
-    status: pending
+    status: completed
   - id: shadcn-mcp
     content: Use shadcn MCP to list/add components; align with project structure
-    status: pending
+    status: completed
   - id: shadcn-refactor-landing-header
     content: Refactor app/page.tsx + components/Header.tsx to shadcn (Button, Card, etc.)
-    status: pending
+    status: completed
   - id: shadcn-refactor-jobs-public
     content: Refactor app/jobs/* (list, detail, apply) to shadcn forms and layout
-    status: pending
+    status: completed
   - id: shadcn-refactor-employer
     content: Refactor app/employer/* (layout, dashboard, jobs CRUD, pricing shell)
-    status: pending
+    status: completed
   - id: shadcn-refactor-misc
     content: Refactor app/create-organization if present; globals.css tokens; remove duplicate Tailwind patterns
-    status: pending
+    status: completed
 isProject: false
 ---
 
