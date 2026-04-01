@@ -182,6 +182,7 @@ export const seedOrgJobsAndApplications = mutation({
     createdByClerkUserId: v.string(),
     jobsCount: v.optional(v.number()),
     applicationsPerJob: v.optional(v.number()),
+    includeExistingOrgJobs: v.optional(v.boolean()),
   },
   returns: v.object({
     jobsCreated: v.number(),
@@ -198,6 +199,7 @@ export const seedOrgJobsAndApplications = mutation({
       Math.max(Math.floor(args.applicationsPerJob ?? 5), 0),
       20,
     );
+    const includeExistingOrgJobs = args.includeExistingOrgJobs ?? true;
 
     let jobsCreated = 0;
     let applicationsCreated = 0;
@@ -240,6 +242,36 @@ export const seedOrgJobsAndApplications = mutation({
               : undefined,
         });
         applicationsCreated += 1;
+      }
+    }
+
+    if (includeExistingOrgJobs && applicationsPerJob > 0) {
+      const existingOrgJobs = await ctx.db
+        .query("jobs")
+        .withIndex("by_organizationId", (q) => q.eq("organizationId", organizationId))
+        .collect();
+
+      for (let i = 0; i < existingOrgJobs.length; i += 1) {
+        const job = existingOrgJobs[i];
+        for (let j = 0; j < applicationsPerJob; j += 1) {
+          const base = jobsCount * applicationsPerJob + i * applicationsPerJob + j;
+          const firstName = pick(firstNames, base);
+          const lastName = pick(lastNames, base * 7);
+          const fullName = `${firstName} ${lastName}`;
+          const email = `${firstName.toLowerCase()}.${lastName.toLowerCase()}${base}@example.com`;
+
+          await ctx.db.insert("applications", {
+            jobId: job._id,
+            applicantId: base % 3 === 0 ? `seed_applicant_${base}` : undefined,
+            name: fullName,
+            email,
+            coverLetter:
+              base % 4 === 0
+                ? `Hello team, I am excited to apply for ${job.title} and can contribute immediately.`
+                : undefined,
+          });
+          applicationsCreated += 1;
+        }
       }
     }
 

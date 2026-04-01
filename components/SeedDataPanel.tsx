@@ -42,6 +42,7 @@ export default function SeedDataPanel({
   );
   const [jobsCount, setJobsCount] = useState("15");
   const [applicationsPerJob, setApplicationsPerJob] = useState("5");
+  const [includeExistingOrgJobs, setIncludeExistingOrgJobs] = useState(true);
 
   const [profileLoading, setProfileLoading] = useState(false);
   const [orgLoading, setOrgLoading] = useState(false);
@@ -78,6 +79,7 @@ export default function SeedDataPanel({
         createdByClerkUserId: createdByClerkUserId.trim(),
         jobsCount: Number(jobsCount),
         applicationsPerJob: Number(applicationsPerJob),
+        includeExistingOrgJobs,
       });
       setOrgResult(result);
     } catch (err) {
@@ -192,6 +194,14 @@ export default function SeedDataPanel({
                 onChange={(e) => setApplicationsPerJob(e.target.value)}
               />
             </div>
+            <label className="sm:col-span-2 flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={includeExistingOrgJobs}
+                onChange={(e) => setIncludeExistingOrgJobs(e.target.checked)}
+              />
+              Also seed applications for existing jobs in this organization
+            </label>
           </div>
           <Button type="button" onClick={onSeedOrgData} disabled={orgLoading}>
             {orgLoading ? "Seeding organization..." : "Seed org jobs + applications"}
