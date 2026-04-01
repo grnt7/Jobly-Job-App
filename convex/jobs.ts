@@ -4,6 +4,12 @@ import { assertOrganizationMatchesJwt } from "./orgAuth";
 export const listPublishedJobs = query({
   args: {
     limit: v.optional(v.number()),
+    /** Case-insensitive substring match on title, description, or location. */
+    search: v.optional(v.string()),
+    /** When set, only jobs with this employment type (e.g. full-time). Omit or empty for all. */
+    employmentType: v.optional(v.string()),
+    /** When true, only jobs whose location mentions "remote" (case-insensitive). */
+    remoteOnly: v.optional(v.boolean()),
   },
   returns: v.array(
     v.object({
@@ -20,14 +26,40 @@ export const listPublishedJobs = query({
     }),
   ),
   handler: async (ctx, args) => {
-    const limit = args.limit ?? 50;
+    const limit = Math.min(args.limit ?? 100, 200);
+    const maxScan = 500;
+
     const jobs = await ctx.db
       .query("jobs")
       .withIndex("by_status", (q) => q.eq("status", "published"))
       .order("desc")
-      .take(limit);
+      .take(maxScan);
 
-    return jobs;
+    let result = jobs;
+
+    const q = args.search?.trim().toLowerCase();
+    if (q) {
+      result = result.filter(
+        (j) =>
+          j.title.toLowerCase().includes(q) ||
+          j.description.toLowerCase().includes(q) ||
+          j.location.toLowerCase().includes(q),
+      );
+    }
+
+    if (
+      args.employmentType &&
+      args.employmentType.length > 0 &&
+      args.employmentType !== "all"
+    ) {
+      result = result.filter((j) => j.employmentType === args.employmentType);
+    }
+
+    if (args.remoteOnly) {
+      result = result.filter((j) => /remote/i.test(j.location));
+    }
+
+    return result.slice(0, limit);
   },
 });
 
