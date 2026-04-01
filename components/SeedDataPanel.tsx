@@ -1,0 +1,209 @@
+"use client";
+
+import { useState } from "react";
+import { useAuth } from "@clerk/nextjs";
+import { useMutation } from "convex/react";
+import { api } from "../convex/_generated/api";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+
+type ProfileSeedResult = {
+  userId: string;
+  wasCreated: boolean;
+};
+
+type OrgSeedResult = {
+  jobsCreated: number;
+  applicationsCreated: number;
+};
+
+export default function SeedDataPanel({
+  initialOrgId,
+  initialUserId,
+}: {
+  initialOrgId: string;
+  initialUserId: string;
+}) {
+  const { orgId, userId } = useAuth();
+  const seedUserProfile = useMutation(api.myFunctions.seedUserProfileByClerkId);
+  const seedOrgData = useMutation(api.myFunctions.seedOrgJobsAndApplications);
+
+  const [clerkUserId, setClerkUserId] = useState(initialUserId || userId || "");
+  const [email, setEmail] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+
+  const [organizationId, setOrganizationId] = useState(initialOrgId || orgId || "");
+  const [createdByClerkUserId, setCreatedByClerkUserId] = useState(
+    initialUserId || userId || "",
+  );
+  const [jobsCount, setJobsCount] = useState("15");
+  const [applicationsPerJob, setApplicationsPerJob] = useState("5");
+
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [orgLoading, setOrgLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [profileResult, setProfileResult] = useState<ProfileSeedResult | null>(null);
+  const [orgResult, setOrgResult] = useState<OrgSeedResult | null>(null);
+
+  async function onSeedProfile() {
+    setError(null);
+    setProfileResult(null);
+    setProfileLoading(true);
+    try {
+      const result = await seedUserProfile({
+        clerkUserId: clerkUserId.trim(),
+        email: email.trim() || undefined,
+        firstName: firstName.trim() || undefined,
+        lastName: lastName.trim() || undefined,
+      });
+      setProfileResult(result);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to seed profile");
+    } finally {
+      setProfileLoading(false);
+    }
+  }
+
+  async function onSeedOrgData() {
+    setError(null);
+    setOrgResult(null);
+    setOrgLoading(true);
+    try {
+      const result = await seedOrgData({
+        organizationId: organizationId.trim(),
+        createdByClerkUserId: createdByClerkUserId.trim(),
+        jobsCount: Number(jobsCount),
+        applicationsPerJob: Number(applicationsPerJob),
+      });
+      setOrgResult(result);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to seed organization");
+    } finally {
+      setOrgLoading(false);
+    }
+  }
+
+  return (
+    <Card className="mt-8">
+      <CardHeader>
+        <CardTitle>Development Seed Data</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {error ? (
+          <Alert variant="destructive">
+            <AlertTitle>Seeding failed</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        ) : null}
+
+        <div className="space-y-3 rounded-md border p-4">
+          <h3 className="font-medium">Seed my user profile</h3>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <Label htmlFor="seed-clerk-user-id">Clerk user id</Label>
+              <Input
+                id="seed-clerk-user-id"
+                value={clerkUserId}
+                onChange={(e) => setClerkUserId(e.target.value)}
+                placeholder="user_..."
+              />
+            </div>
+            <div>
+              <Label htmlFor="seed-email">Email (optional)</Label>
+              <Input
+                id="seed-email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+              />
+            </div>
+            <div>
+              <Label htmlFor="seed-first-name">First name (optional)</Label>
+              <Input
+                id="seed-first-name"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label htmlFor="seed-last-name">Last name (optional)</Label>
+              <Input
+                id="seed-last-name"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+              />
+            </div>
+          </div>
+          <Button type="button" onClick={onSeedProfile} disabled={profileLoading}>
+            {profileLoading ? "Seeding profile..." : "Seed my profile"}
+          </Button>
+          {profileResult ? (
+            <p className="text-sm text-muted-foreground">
+              {profileResult.wasCreated ? "Created" : "Updated"} user record{" "}
+              <code>{profileResult.userId}</code>.
+            </p>
+          ) : null}
+        </div>
+
+        <div className="space-y-3 rounded-md border p-4">
+          <h3 className="font-medium">Seed organization jobs and applications</h3>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <Label htmlFor="seed-org-id">Organization id</Label>
+              <Input
+                id="seed-org-id"
+                value={organizationId}
+                onChange={(e) => setOrganizationId(e.target.value)}
+                placeholder="org_..."
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <Label htmlFor="seed-created-by">Created by Clerk user id</Label>
+              <Input
+                id="seed-created-by"
+                value={createdByClerkUserId}
+                onChange={(e) => setCreatedByClerkUserId(e.target.value)}
+                placeholder="user_..."
+              />
+            </div>
+            <div>
+              <Label htmlFor="seed-jobs-count">Jobs count</Label>
+              <Input
+                id="seed-jobs-count"
+                type="number"
+                min={1}
+                max={40}
+                value={jobsCount}
+                onChange={(e) => setJobsCount(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label htmlFor="seed-applications-per-job">Applications per job</Label>
+              <Input
+                id="seed-applications-per-job"
+                type="number"
+                min={0}
+                max={20}
+                value={applicationsPerJob}
+                onChange={(e) => setApplicationsPerJob(e.target.value)}
+              />
+            </div>
+          </div>
+          <Button type="button" onClick={onSeedOrgData} disabled={orgLoading}>
+            {orgLoading ? "Seeding organization..." : "Seed org jobs + applications"}
+          </Button>
+          {orgResult ? (
+            <p className="text-sm text-muted-foreground">
+              Created {orgResult.jobsCreated} jobs and {orgResult.applicationsCreated}{" "}
+              applications.
+            </p>
+          ) : null}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

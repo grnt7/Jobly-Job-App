@@ -76,3 +76,173 @@ export const myAction = action({
     });
   },
 });
+
+const seedJobTitles = [
+  "Senior Frontend Engineer",
+  "Backend Platform Engineer",
+  "Full Stack Developer",
+  "DevOps Engineer",
+  "Product Designer",
+  "Data Analyst",
+  "QA Automation Engineer",
+  "Technical Support Specialist",
+  "Engineering Manager",
+  "Mobile App Developer",
+];
+
+const seedLocations = [
+  "Remote",
+  "New York, NY",
+  "San Francisco, CA",
+  "Austin, TX",
+  "London, UK",
+  "Berlin, DE",
+  "Toronto, CA",
+];
+
+const seedEmploymentTypes = ["full-time", "part-time", "contract", "internship"];
+
+const firstNames = [
+  "Alex",
+  "Sam",
+  "Jordan",
+  "Taylor",
+  "Morgan",
+  "Riley",
+  "Casey",
+  "Avery",
+  "Jamie",
+  "Parker",
+];
+
+const lastNames = [
+  "Smith",
+  "Johnson",
+  "Brown",
+  "Davis",
+  "Miller",
+  "Wilson",
+  "Moore",
+  "Taylor",
+  "Anderson",
+  "Thomas",
+];
+
+function pick<T>(items: T[], seed: number) {
+  return items[seed % items.length];
+}
+
+export const seedUserProfileByClerkId = mutation({
+  args: {
+    clerkUserId: v.string(),
+    email: v.optional(v.string()),
+    firstName: v.optional(v.string()),
+    lastName: v.optional(v.string()),
+    imageUrl: v.optional(v.string()),
+  },
+  returns: v.object({
+    userId: v.id("users"),
+    wasCreated: v.boolean(),
+  }),
+  handler: async (ctx, args) => {
+    const clerkUserId = args.clerkUserId.trim();
+    if (!clerkUserId) {
+      throw new Error("clerkUserId is required");
+    }
+
+    const existing = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", clerkUserId))
+      .unique();
+
+    const email =
+      args.email?.trim() || `${clerkUserId.replace(/[^a-zA-Z0-9]/g, "")}@seed.jobly.dev`;
+
+    const payload = {
+      clerkId: clerkUserId,
+      email,
+      firstName: args.firstName?.trim() || "Seeded",
+      lastName: args.lastName?.trim() || "User",
+      imageUrl: args.imageUrl?.trim() || undefined,
+    };
+
+    if (existing) {
+      await ctx.db.patch(existing._id, payload);
+      return { userId: existing._id, wasCreated: false };
+    }
+
+    const userId = await ctx.db.insert("users", payload);
+    return { userId, wasCreated: true };
+  },
+});
+
+export const seedOrgJobsAndApplications = mutation({
+  args: {
+    organizationId: v.string(),
+    createdByClerkUserId: v.string(),
+    jobsCount: v.optional(v.number()),
+    applicationsPerJob: v.optional(v.number()),
+  },
+  returns: v.object({
+    jobsCreated: v.number(),
+    applicationsCreated: v.number(),
+  }),
+  handler: async (ctx, args) => {
+    const organizationId = args.organizationId.trim();
+    const createdBy = args.createdByClerkUserId.trim();
+    if (!organizationId) throw new Error("organizationId is required");
+    if (!createdBy) throw new Error("createdByClerkUserId is required");
+
+    const jobsCount = Math.min(Math.max(Math.floor(args.jobsCount ?? 15), 1), 40);
+    const applicationsPerJob = Math.min(
+      Math.max(Math.floor(args.applicationsPerJob ?? 5), 0),
+      20,
+    );
+
+    let jobsCreated = 0;
+    let applicationsCreated = 0;
+
+    for (let i = 0; i < jobsCount; i += 1) {
+      const title = pick(seedJobTitles, i);
+      const location = pick(seedLocations, i * 2);
+      const employmentType = pick(seedEmploymentTypes, i * 3);
+      const published = i % 5 !== 0;
+      const now = Date.now();
+
+      const jobId = await ctx.db.insert("jobs", {
+        organizationId,
+        createdBy,
+        title,
+        description: `Seeded posting for ${title}. Team ${i + 1} is hiring to grow product delivery and customer impact.`,
+        location,
+        employmentType,
+        status: published ? "published" : "draft",
+        publishedAt: published ? now - i * 60_000 : undefined,
+      });
+
+      jobsCreated += 1;
+
+      for (let j = 0; j < applicationsPerJob; j += 1) {
+        const base = i * applicationsPerJob + j;
+        const firstName = pick(firstNames, base);
+        const lastName = pick(lastNames, base * 7);
+        const fullName = `${firstName} ${lastName}`;
+        const email = `${firstName.toLowerCase()}.${lastName.toLowerCase()}${base}@example.com`;
+
+        await ctx.db.insert("applications", {
+          jobId,
+          applicantId: base % 3 === 0 ? `seed_applicant_${base}` : undefined,
+          name: fullName,
+          email,
+          coverLetter:
+            base % 4 === 0
+              ? `Hello team, I am excited to apply for ${title} and can contribute immediately.`
+              : undefined,
+        });
+        applicationsCreated += 1;
+      }
+    }
+
+    return { jobsCreated, applicationsCreated };
+  },
+});

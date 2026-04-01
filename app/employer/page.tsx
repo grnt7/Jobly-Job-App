@@ -1,5 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
+import SeedDataPanel from "@/components/SeedDataPanel";
 import {
   Card,
   CardContent,
@@ -9,7 +10,7 @@ import {
 } from "@/components/ui/card";
 
 export default async function EmployerDashboardPage() {
-  const { orgId, orgSlug } = await auth();
+  const { orgId, orgSlug, userId } = await auth();
 
   // Layout handles the no-org case, but TypeScript doesn't know that
   if (!orgId) return null;
@@ -48,6 +49,7 @@ export default async function EmployerDashboardPage() {
           </CardContent>
         </Card>
       </div>
+      {userId ? <SeedDataPanel initialOrgId={orgId} initialUserId={userId} /> : null}
     </div>
   );
 }
