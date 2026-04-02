@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { query, mutation } from "./_generated/server";
 import { assertCanPostJobs, assertOrganizationMatchesJwt } from "./orgAuth";
+import { resolveEffectiveSalaryDisplay, withResolvedSalary } from "./seedSalary";
 export const listPublishedJobs = query({
   args: {
     limit: v.optional(v.number()),
@@ -40,13 +41,15 @@ export const listPublishedJobs = query({
 
     const q = args.search?.trim().toLowerCase();
     if (q) {
-      result = result.filter(
-        (j) =>
+      result = result.filter((j) => {
+        const salary = resolveEffectiveSalaryDisplay(j)?.toLowerCase() ?? "";
+        return (
           j.title.toLowerCase().includes(q) ||
           j.description.toLowerCase().includes(q) ||
           j.location.toLowerCase().includes(q) ||
-          (j.salaryDisplay?.toLowerCase().includes(q) ?? false),
-      );
+          salary.includes(q)
+        );
+      });
     }
 
     if (
@@ -61,7 +64,7 @@ export const listPublishedJobs = query({
       result = result.filter((j) => /remote/i.test(j.location));
     }
 
-    return result.slice(0, limit);
+    return result.slice(0, limit).map(withResolvedSalary);
   },
 });
 
@@ -88,7 +91,7 @@ export const getJob = query({
   handler: async (ctx, args) => {
     const job = await ctx.db.get(args.jobId);
     if (!job) return null;
-    return job;
+    return withResolvedSalary(job);
   },
 });
 
@@ -116,7 +119,7 @@ export const getPublishedJob = query({
   handler: async (ctx, args) => {
     const job = await ctx.db.get(args.jobId);
     if (!job || job.status !== "published") return null;
-    return job;
+    return withResolvedSalary(job);
   },
 });
 
@@ -154,7 +157,7 @@ export const listJobsForOrganization = query({
       .order("desc")
       .collect();
 
-    return jobs;
+    return jobs.map(withResolvedSalary);
   },
 });
 

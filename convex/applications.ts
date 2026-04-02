@@ -5,6 +5,7 @@ import {
   isProfileComplete,
   profilePublicValidator,
 } from "./candidateProfiles";
+import { assertValidResumeFile } from "./resumes";
 
 export const applyToJob = mutation({
   args: {
@@ -12,6 +13,7 @@ export const applyToJob = mutation({
     name: v.string(),
     email: v.string(),
     coverLetter: v.optional(v.string()),
+    resumeFileId: v.optional(v.id("_storage")),
   },
   returns: v.null(),
   handler: async (ctx, args) => {
@@ -37,12 +39,17 @@ export const applyToJob = mutation({
       }
     }
 
+    if (args.resumeFileId) {
+      await assertValidResumeFile(ctx, args.resumeFileId);
+    }
+
     await ctx.db.insert("applications", {
       jobId: args.jobId,
       applicantId: identity?.subject ?? undefined,
       name: args.name,
       email: args.email,
       coverLetter: args.coverLetter,
+      resumeFileId: args.resumeFileId,
     });
 
     return null;
@@ -63,6 +70,9 @@ export const listApplicationsForJob = query({
       name: v.string(),
       email: v.string(),
       coverLetter: v.optional(v.string()),
+      resumeFileId: v.optional(v.id("_storage")),
+      resumeUrl: v.optional(v.string()),
+      profile: v.union(v.null(), profilePublicValidator),
     }),
   ),
   handler: async (ctx, args) => {
@@ -88,18 +98,22 @@ export const listApplicationsForJob = query({
 
     return await Promise.all(
       applications.map(async (app) => {
+        const resumeUrl = app.resumeFileId
+          ? ((await ctx.storage.getUrl(app.resumeFileId)) ?? undefined)
+          : undefined;
         if (!app.applicantId) {
-          return { ...app, profile: null };
+          return { ...app, resumeUrl, profile: null };
         }
         const p = await ctx.db
           .query("candidateProfiles")
           .withIndex("by_clerkId", (q) => q.eq("clerkId", app.applicantId!))
           .unique();
         if (!p) {
-          return { ...app, profile: null };
+          return { ...app, resumeUrl, profile: null };
         }
         return {
           ...app,
+          resumeUrl,
           profile: {
             headline: p.headline,
             summary: p.summary,
@@ -126,6 +140,8 @@ export const listApplicationsForCurrentUser = query({
       name: v.string(),
       email: v.string(),
       coverLetter: v.optional(v.string()),
+      resumeFileId: v.optional(v.id("_storage")),
+      resumeUrl: v.optional(v.string()),
       jobTitle: v.optional(v.string()),
       jobLocation: v.optional(v.string()),
       jobStatus: v.optional(v.string()),
@@ -146,8 +162,12 @@ export const listApplicationsForCurrentUser = query({
     const enriched = await Promise.all(
       applications.map(async (app) => {
         const job = await ctx.db.get(app.jobId);
+        const resumeUrl = app.resumeFileId
+          ? ((await ctx.storage.getUrl(app.resumeFileId)) ?? undefined)
+          : undefined;
         return {
           ...app,
+          resumeUrl,
           jobTitle: job?.title,
           jobLocation: job?.location,
           jobStatus: job?.status,

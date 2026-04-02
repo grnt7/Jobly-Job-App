@@ -8,6 +8,7 @@ import { CandidateOnboardingBanner } from "@/components/CandidateOnboardingBanne
 import { ThemeProvider } from "@/components/theme-provider";
 import { SkipLink } from "@/components/SkipLink";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
+import { siteUrlObject } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -20,20 +21,44 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: siteUrlObject(),
   title: {
     default: "Jobly — Find and post jobs",
     template: "%s · Jobly",
   },
   description:
     "Browse curated roles, apply with your profile, and manage hiring with organizations on Jobly.",
+  applicationName: "Jobly",
+  keywords: [
+    "jobs",
+    "hiring",
+    "careers",
+    "remote work",
+    "job board",
+    "candidates",
+    "employers",
+  ],
   icons: {
     icon: "/convex.svg",
   },
   openGraph: {
-    title: "Jobly",
+    title: "Jobly — Find and post jobs",
     description:
       "Browse curated roles, apply with your profile, and manage hiring with organizations on Jobly.",
     type: "website",
+    locale: "en_US",
+    siteName: "Jobly",
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Jobly — Find and post jobs",
+    description:
+      "Browse curated roles, apply with your profile, and manage hiring with organizations on Jobly.",
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 

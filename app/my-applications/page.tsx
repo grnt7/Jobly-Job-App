@@ -66,7 +66,7 @@ export default function MyApplicationsPage() {
         </Card>
       ) : (
         <ul className="mt-8 space-y-4">
-          {applications.map((app) => (
+          {applications.map((app: any) => (
             <li key={app._id}>
               <Card>
                 <CardHeader>

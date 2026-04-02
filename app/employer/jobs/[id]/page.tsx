@@ -184,7 +184,7 @@ export default function EmployerJobDetailPage({
           </p>
         ) : (
           <ul className="mt-4 space-y-6">
-            {applications.map((app) => (
+            {applications.map((app: any) => (
               <li
                 key={app._id}
                 className="border-border rounded-xl border p-4"
@@ -200,6 +200,18 @@ export default function EmployerJobDetailPage({
                     {app.email}
                   </a>
                 </p>
+                {app.resumeUrl ? (
+                  <p className="mt-2 text-sm">
+                    <a
+                      href={app.resumeUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-brand-fg font-medium underline-offset-4 hover:underline"
+                    >
+                      View resume (PDF)
+                    </a>
+                  </p>
+                ) : null}
                 {app.coverLetter ? (
                   <>
                     <p className="text-muted-foreground mt-2 text-xs font-semibold tracking-wide uppercase">
@@ -241,7 +253,7 @@ export default function EmployerJobDetailPage({
                                 Skills
                               </p>
                               <div className="mt-1 flex flex-wrap gap-1.5">
-                                {app.profile.skills.map((s) => (
+                                {app.profile.skills.map((s: any) => (
                                   <span
                                     key={s}
                                     className="rounded-full border border-border bg-background px-2 py-0.5 text-xs"
@@ -258,7 +270,7 @@ export default function EmployerJobDetailPage({
                                 Keywords
                               </p>
                               <div className="mt-1 flex flex-wrap gap-1.5">
-                                {app.profile.keywords.map((k) => (
+                                {app.profile.keywords.map((k: any) => (
                                   <span
                                     key={k}
                                     className="rounded-full border border-dashed border-border px-2 py-0.5 text-xs text-muted-foreground"
@@ -281,7 +293,7 @@ export default function EmployerJobDetailPage({
                             Experience
                           </p>
                           <ul className="mt-2 space-y-3">
-                            {app.profile.experience.map((ex, i) => (
+                            {app.profile.experience.map((ex: any, i: any) => (
                               <li
                                 key={i}
                                 className="border-l-2 border-primary pl-3"
@@ -316,7 +328,7 @@ export default function EmployerJobDetailPage({
                             Education
                           </p>
                           <ul className="mt-2 space-y-3">
-                            {app.profile.education.map((ed, i) => (
+                            {app.profile.education.map((ed: any, i: any) => (
                               <li key={i} className="border-l-2 border-primary/60 pl-3">
                                 <p className="text-sm font-medium">
                                   {ed.school}

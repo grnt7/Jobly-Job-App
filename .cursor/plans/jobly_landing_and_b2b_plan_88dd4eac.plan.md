@@ -20,6 +20,9 @@ todos:
   - id: shadcn-refactor-misc
     content: Refactor app/create-organization if present; globals.css tokens; remove duplicate Tailwind patterns
     status: completed
+  - id: candidate-my-applications
+    content: My applications page (listApplicationsForCurrentUser + /my-applications + nav)
+    status: completed
 isProject: false
 ---
 
@@ -30,9 +33,9 @@ isProject: false
 - **Stack**: Next.js, Convex, Clerk ([app/layout.tsx](app/layout.tsx), [ConvexClientProvider](components/ConvexClientProvider.tsx)), Tailwind.
 - **Auth**: [convex/auth.config.ts](convex/auth.config.ts) configured for Clerk; set `CLERK_JWT_ISSUER_DOMAIN` on Convex; JWT template `convex` + optional `org_id` for org enforcement ([convex/orgAuth.ts](convex/orgAuth.ts)).
 - **Data**: [convex/schema.ts](convex/schema.ts) includes `jobs`, `applications`, `users`; jobs/applications flows implemented.
-- **UI (today)**: Mostly ad hoc Tailwind markup. **Planned standard**: **shadcn/ui** for components and visual consistency (see [§9 UI](#9-ui-shadcnui-component-structure-and-mcp)). The **shadcn refactor** is a tracked delivery in [§9.5](#95-shadcn-refactor-tracked-delivery) (phases A–E + definition of done); not yet complete until those phases and todos are done.
+- **UI**: **shadcn/ui** primitives in `components/ui/`; candidate **My applications** at `[/my-applications](app/my-applications/page.tsx)` (signed-in; uses `listApplicationsForCurrentUser`).
 
-Pause note: new UI work should follow **§9** (shadcn + structure + MCP) before expanding screens; after Phase A, prefer shadcn primitives for any new screen.
+Pause note: new UI work should follow **§9** (shadcn + structure + MCP).
 
 ## Target architecture
 

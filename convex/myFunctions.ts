@@ -1,6 +1,14 @@
 import { v } from "convex/values";
 import { query, mutation, action, type MutationCtx } from "./_generated/server";
 import { api } from "./_generated/api";
+import {
+  seedJobTitles,
+  pick,
+  hashJobId,
+  seedSalaryDisplay,
+  SEEDED_DESCRIPTION_MARKER,
+  COMPENSATION_BLOCK,
+} from "./seedSalary";
 
 // Write your Convex functions in any file inside this directory (`convex`).
 // See https://docs.convex.dev/functions for more.
@@ -77,19 +85,6 @@ export const myAction = action({
   },
 });
 
-const seedJobTitles = [
-  "Senior Frontend Engineer",
-  "Backend Platform Engineer",
-  "Full Stack Developer",
-  "DevOps Engineer",
-  "Product Designer",
-  "Data Analyst",
-  "QA Automation Engineer",
-  "Technical Support Specialist",
-  "Engineering Manager",
-  "Mobile App Developer",
-];
-
 const seedLocations = [
   "Remote",
   "New York, NY",
@@ -101,55 +96,6 @@ const seedLocations = [
 ];
 
 const seedEmploymentTypes = ["full-time", "part-time", "contract", "internship"];
-
-/** Full-time / default ranges aligned with `seedJobTitles` order (USD). */
-const seedFullTimeSalaries = [
-  "$145,000 – $185,000 USD",
-  "$160,000 – $210,000 USD",
-  "$125,000 – $165,000 USD",
-  "$150,000 – $190,000 USD",
-  "$110,000 – $145,000 USD",
-  "$85,000 – $115,000 USD",
-  "$95,000 – $130,000 USD",
-  "$55,000 – $72,000 USD",
-  "$175,000 – $230,000 USD",
-  "$130,000 – $170,000 USD",
-];
-
-function seedSalaryDisplay(seed: number, employmentType: string): string {
-  const t = employmentType.toLowerCase();
-  if (t === "internship") {
-    return pick(
-      [
-        "$52,000 – $68,000 USD",
-        "$28 – $35/hr USD",
-        "$3,200 – $4,000/mo USD",
-      ],
-      seed,
-    );
-  }
-  if (t === "contract") {
-    return pick(
-      [
-        "$85 – $115/hr USD",
-        "$7,500 – $10,000/mo USD",
-        "$120 – $150/hr USD",
-      ],
-      seed,
-    );
-  }
-  if (t === "part-time") {
-    return pick(
-      [
-        "$65,000 – $88,000 USD (0.8 FTE)",
-        "$55 – $78/hr USD",
-        "$45,000 – $62,000 USD (0.6 FTE)",
-      ],
-      seed,
-    );
-  }
-  return pick(seedFullTimeSalaries, seed);
-}
 
 const firstNames = [
   "Alex",
@@ -177,21 +123,6 @@ const lastNames = [
   "Thomas",
 ];
 
-function pick<T>(items: T[], seed: number) {
-  return items[seed % items.length];
-}
-
-function hashJobId(id: string): number {
-  let h = 0;
-  for (let i = 0; i < id.length; i += 1) {
-    h = (h * 33 + id.charCodeAt(i)) >>> 0;
-  }
-  return h;
-}
-
-const SEEDED_DESCRIPTION_MARKER = "Seeded posting for";
-const COMPENSATION_BLOCK = "\n\nCompensation: ";
-
 /** Patch jobs missing salaryDisplay and/or an inline compensation line (legacy seeded rows). */
 async function backfillMissingJobSalaries(
   ctx: MutationCtx,
@@ -204,7 +135,7 @@ async function backfillMissingJobSalaries(
 
   let patched = 0;
   for (const job of jobs) {
-    const titleIdx = seedJobTitles.indexOf(job.title);
+    const titleIdx = (seedJobTitles as readonly string[]).indexOf(job.title);
     const seed = titleIdx >= 0 ? titleIdx : hashJobId(String(job._id));
     const salary = seedSalaryDisplay(seed, job.employmentType);
 

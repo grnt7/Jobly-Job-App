@@ -11,12 +11,6 @@ import {
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { Briefcase, MousePointerClick, UserPlus } from "lucide-react";
 
@@ -39,22 +33,22 @@ export default function Home() {
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-4.5rem)] max-w-6xl flex-col gap-16 px-4 py-10 md:py-16">
         {/* Hero */}
-        <section className="grid gap-10 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:items-center">
-          <div className="flex flex-col gap-6">
+        <section className="flex flex-col">
+          <div className="flex flex-col items-center gap-6 text-center">
             <div className="border-border bg-muted/80 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium text-foreground">
               <span className="bg-brand h-1.5 w-1.5 rounded-full" aria-hidden />
               <span>Built with Clerk, Convex & Next.js</span>
             </div>
-            <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl md:text-6xl">
-              Find Your Next 
+            <h1 className="max-w-3xl text-balance text-4xl font-semibold tracking-tight sm:text-5xl md:text-6xl">
+              Find Your Next{" "}
               <span className="block text-foreground/70">Opportunity</span>
             </h1>
-            <p className="text-muted-foreground text-balance text-sm sm:text-base">
+            <p className="text-muted-foreground mx-auto max-w-prose text-balance text-sm sm:text-base">
               Jobly connects motivated candidates with modern teams. Browse
               curated roles, apply in minutes, and let organizations manage
               hiring, teams, and billing in one place.
             </p>
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
               <Link
                 href="/jobs"
                 className={cn(buttonVariants({ variant: "default" }), "px-5")}
@@ -109,20 +103,20 @@ export default function Home() {
                 </p>
               )}
             </SignedIn>
-            <div className="text-muted-foreground flex flex-wrap gap-6 text-xs">
-              <div>
+            <div className="text-muted-foreground flex max-w-xl flex-wrap justify-center gap-x-8 gap-y-4 text-xs">
+              <div className="max-w-44 text-center sm:max-w-none">
                 <span className="block font-semibold text-foreground">
                   B2C friendly
                 </span>
                 Anyone can browse and apply to open roles.
               </div>
-              <div>
+              <div className="max-w-44 text-center sm:max-w-none">
                 <span className="block font-semibold text-foreground">
                   Org-based hiring
                 </span>
                 Employers collaborate via Clerk Organizations.
               </div>
-              <div>
+              <div className="max-w-44 text-center sm:max-w-none">
                 <span className="block font-semibold text-foreground">
                   Subscription-ready
                 </span>
@@ -130,78 +124,6 @@ export default function Home() {
               </div>
             </div>
           </div>
-
-          {/* Side card: split flows */}
-          <Card className="space-y-4 text-sm">
-            <CardHeader>
-              <CardTitle>Choose your path</CardTitle>
-            </CardHeader>
-            <div className="grid gap-3">
-              <Card size="sm">
-                <CardContent className="pt-3">
-                <p className="text-brand-fg text-xs font-semibold tracking-wide uppercase">
-                  For candidates
-                </p>
-                <p className="mt-1 text-sm text-foreground">
-                  Create a profile once and apply to roles with a few clicks.
-                </p>
-                <div className="mt-3 flex flex-col gap-2">
-                  <Link
-                    href="/jobs"
-                    className="text-brand-fg hover:text-brand-fg-muted inline-flex text-xs font-medium underline-offset-4 hover:underline"
-                  >
-                    Browse open roles
-                  </Link>
-                  <SignedIn>
-                    <Link
-                      href="/my-profile"
-                      className="text-brand-fg inline-flex text-xs font-semibold underline-offset-4 hover:underline"
-                    >
-                      {profileStatus && !profileStatus.complete
-                        ? "Complete your profile →"
-                        : "Manage my profile →"}
-                    </Link>
-                  </SignedIn>
-                  <SignedOut>
-                    <SignInButton mode="modal">
-                      <button
-                        type="button"
-                        className="text-brand-fg inline-flex text-left text-xs font-semibold underline-offset-4 hover:underline"
-                      >
-                        Sign in to create your profile →
-                      </button>
-                    </SignInButton>
-                  </SignedOut>
-                </div>
-                </CardContent>
-              </Card>
-              <Card
-                size="sm"
-                className="bg-foreground text-background border-foreground/20"
-              >
-                <CardContent className="pt-3">
-                <p className="text-background/75 text-xs font-semibold tracking-wide uppercase">
-                  For employers
-                </p>
-                <p className="mt-1 text-sm">
-                  Spin up an organization, invite your team, and start posting
-                  roles in minutes.
-                </p>
-                <SignInButton mode="modal">
-                  <button
-                    type="button"
-                    className={cn(
-                      buttonVariants({ variant: "secondary", size: "sm" }),
-                      "mt-3 bg-background text-foreground hover:bg-muted",
-                    )}
-                  >
-                    Sign in to post jobs
-                  </button>
-                </SignInButton>
-                </CardContent>
-              </Card>
-            </div>
-          </Card>
         </section>
 
         {/* How it works */}

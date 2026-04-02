@@ -31,6 +31,7 @@ export default defineSchema({
     name: v.string(),
     email: v.string(),
     coverLetter: v.optional(v.string()),
+    resumeFileId: v.optional(v.id("_storage")),
   })
     .index("by_jobId", ["jobId"])
     .index("by_applicantId", ["applicantId"]),
@@ -50,6 +51,7 @@ export default defineSchema({
     location: v.optional(v.string()),
     skills: v.array(v.string()),
     keywords: v.array(v.string()),
+    resumeFileId: v.optional(v.id("_storage")),
     experience: v.array(
       v.object({
         company: v.string(),

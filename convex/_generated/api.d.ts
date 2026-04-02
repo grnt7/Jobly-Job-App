@@ -9,10 +9,13 @@
  */
 
 import type * as applications from "../applications.js";
+import type * as candidateProfiles from "../candidateProfiles.js";
 import type * as http from "../http.js";
 import type * as jobs from "../jobs.js";
 import type * as myFunctions from "../myFunctions.js";
 import type * as orgAuth from "../orgAuth.js";
+import type * as resumes from "../resumes.js";
+import type * as seedSalary from "../seedSalary.js";
 import type * as user from "../user.js";
 
 import type {
@@ -23,10 +26,13 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   applications: typeof applications;
+  candidateProfiles: typeof candidateProfiles;
   http: typeof http;
   jobs: typeof jobs;
   myFunctions: typeof myFunctions;
   orgAuth: typeof orgAuth;
+  resumes: typeof resumes;
+  seedSalary: typeof seedSalary;
   user: typeof user;
 }>;
 
